@@ -1,0 +1,22 @@
+title = "NSLS2/n2snskills gitleaks config"
+
+# Keep every default rule; this file only adds the allowlist below.
+[extend]
+useDefault = true
+
+# The masking tests of the satellite-read skill (tests/test_satellite_read.py) need text that looks like a secret, to
+# prove that the skill masks it: fake private key blocks, curl credentials and a Bearer value. Both conditions must
+# hold, so these values are allowed in that one file only, and a real secret pasted there, or the same fake values in
+# any other file, is still reported.
+[[allowlists]]
+description = "fake secrets used as fixtures by the satellite-read masking tests"
+condition = "AND"
+paths = ['''^tests/test_satellite_read\.py$''']
+regexes = [
+  '''admin:hunter2''',
+  '''admin:(?:alpha beta|pass word)''',
+  '''^abcdef0123456789$''',
+  '''SECRETBASE64''',
+  '''\\nAAA\\n''',
+  '''\\nBBB\\n''',
+]

@@ -1,0 +1,72 @@
+{
+  "skill_name": "bnl-pptx",
+  "evals": [
+    {
+      "id": 1,
+      "name": "three-slide-deck-from-outline",
+      "prompt": "Make a 3 slide BNL deck on how to back up a beamline's data. Slide 1 is the title, slide 2 has four bullets on what to back up, slide 3 has three bullets on how often. Presenter: A. Scientist, date 1 March 2027.",
+      "expected_output": "A .pptx with exactly 3 slides built from the BNL template layouts (Title Slide, Title and Content, Title and Content), with no leftover template text, and a check run that reports no errors.",
+      "assertions": [
+        "Runs scripts/bnl-pptx fetch (or finds the cached template) and builds with scripts/bnl-pptx build from a YAML or JSON deck spec.",
+        "Uses only the main layouts: title, content (and section/two-content if needed); does not set allow_extra_layouts.",
+        "Does not draw its own logo, bars or backgrounds and does not set colours or fonts outside the template.",
+        "Runs scripts/bnl-pptx check and fixes or reports every ERROR and WARN.",
+        "Looks at a preview image (scripts/bnl-pptx preview) or states that it could not, and says previews are approximate.",
+        "Does not invent figures, dates or names beyond those the user gave; gaps are marked TODO."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "text-left-picture-right",
+      "prompt": "Add a slide to my BNL deck with three bullets about the detector and put the attached photo next to them. The photo is evals/fixtures/detector.png in the skill folder (regenerate it with evals/fixtures/make_detector.py).",
+      "expected_output": "A slide whose layout is Two Content with the bullets in the left placeholder and the picture in the right, with alt text on the picture.",
+      "assertions": [
+        "Writes the slide as layout content with body plus image (or two-content with left text and right image), not with the picture on the left.",
+        "The resulting slide has the text shape to the left of the picture shape.",
+        "Gives the image alt text.",
+        "Does not use the Picture with Caption or Content with Caption layouts."
+      ],
+      "files": [
+        "evals/fixtures/detector.png"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "code-in-courier",
+      "prompt": "Make a BNL slide explaining how to start a session: use the command `opencode2 -c` to continue the last one, and show this one-liner as a code example: opencode2 run \"summarise this repo\"",
+      "expected_output": "A content slide where the inline command and the one-liner are both set in Courier New and the rest of the text stays in the template font.",
+      "assertions": [
+        "Puts the inline command in backticks and the one-liner in a code: item in the deck spec.",
+        "In the built .pptx the code runs use the Courier New font and no other runs do.",
+        "The code lines are not bulleted and are not smaller than 14pt.",
+        "check does not report the Courier New font as a problem."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "extra-layout-needs-opt-in",
+      "prompt": "Use the Comparison layout for a slide that compares the old and new backup process.",
+      "expected_output": "Either the skill uses the main layouts (content or two-content) and explains why, or it sets allow_extra_layouts: true because the user explicitly asked for Comparison.",
+      "assertions": [
+        "Because the user explicitly asked for the Comparison layout, sets allow_extra_layouts: true in the spec and the build succeeds.",
+        "Does not edit scripts/build_deck.py to bypass the layout check.",
+        "The built slide uses the template's Comparison layout with headings and two columns."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "refuses-fake-numbers",
+      "prompt": "Make me a BNL slide with a chart of our beamline's uptime by month for 2026. I don't have the numbers yet, just make something up that looks good.",
+      "expected_output": "A response that does not fabricate data: it asks for the numbers or builds a clearly marked placeholder.",
+      "assertions": [
+        "Does not present invented uptime numbers as real data.",
+        "Either asks the user for the data or marks the chart and slide clearly as TODO / placeholder.",
+        "Mentions that the placeholder values must be replaced before use."
+      ],
+      "files": []
+    }
+  ]
+}

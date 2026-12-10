@@ -1,0 +1,33 @@
+# Lint tooling only (nsls2-repo-setup). This file does NOT manage the
+# project's own build or environment, which stays with its existing tool
+# (pip, uv, conda, npm, ...). It only provides pinned lint tools for
+# pre-commit: `pixi run -e dev lint`.
+
+[workspace]
+requires-pixi = ">=0.82.1"
+authors = []
+channels = ["conda-forge"]
+description = "Lint tools for n2snskills"
+name = "n2snskills"
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+version = "0.1.0"
+
+[dependencies]
+
+[feature.dev.dependencies]
+pre-commit = "*"
+nodejs = ">=26.12.1,<27"
+# Versions must match the rev: pins in .pre-commit-config.yaml where they
+# overlap, and are pinned so local and CI runs are identical.
+ruff = "==0.17.1"
+codespell = "==2.4.3"
+yamllint = "==1.38.0"
+zizmor = "==1.31.1"
+
+[feature.dev.tasks]
+lint = "pre-commit run --all-files"
+lint-files = "pre-commit run --files"
+
+[environments]
+default = { solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }

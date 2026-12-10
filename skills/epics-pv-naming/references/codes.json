@@ -1,0 +1,1172 @@
+{
+ "source": "NSLSII-DPT-STD-002 Rev. 4 (2018) and its controlled code lists, the naming workbook LT-PRJ-STD-CO-NAM-001 (2018 revision)",
+ "workbook": "Naming Convention LT-PRJ-STD-CO-NAM-001.xlsx",
+ "systems": {
+  "virtual": {
+   "V": {
+    "desc": "Virtual",
+    "notes": "Used for simulations. Prefixes normal system name; Added"
+   }
+  },
+  "primary": {
+   "ACC": {
+    "desc": "Accelerator Systems"
+   },
+   "BR": {
+    "desc": "Booster Ring"
+   },
+   "BTS": {
+    "desc": "Booster to Storage ring transport line"
+   },
+   "CF": {
+    "desc": "Conventional Facilities",
+    "notes": "Instances include EF, LOB, MZ, CR, SB to refine location. See Instances tab; Added note; KG:4/2/2018, Not used by Controls"
+   },
+   "FE": {
+    "desc": "Beamline Front Ends"
+   },
+   "INJ": {
+    "desc": "Injector",
+    "notes": "entire injection system up to storage ring septum; Name used is 'INJ' not 'Inj'"
+   },
+   "LTB": {
+    "desc": "Linac to Booster transport line"
+   },
+   "LN": {
+    "desc": "Linac"
+   },
+   "SR": {
+    "desc": "Storage Ring"
+   },
+   "UT": {
+    "desc": "Utilities",
+    "notes": "New system"
+   },
+   "XF": {
+    "desc": "Experimental Facilities"
+   }
+  },
+  "secondary": {
+   "AS": {
+    "desc": "Accelerator Safety Systems",
+    "notes": "20111123 - changed to secondary system"
+   },
+   "Al": {
+    "desc": "Aluminum Process Water"
+   },
+   "AM": {
+    "desc": "Area monitoring"
+   },
+   "BI": {
+    "desc": "Beam Instrumentation"
+   },
+   "Cry": {
+    "desc": "Cryogenic Plant"
+   },
+   "CT": {
+    "desc": "Control System",
+    "notes": "infrastructure"
+   },
+   "Cu": {
+    "desc": "Copper Water System"
+   },
+   "DA": {
+    "desc": "Data Acquisition"
+   },
+   "EPS": {
+    "desc": "Equipment Protection System"
+   },
+   "ES": {
+    "desc": "Endstation (Beamline)",
+    "notes": "Added"
+   },
+   "ID": {
+    "desc": "Insertion Devices"
+   },
+   "IS": {
+    "desc": "Injection straight"
+   },
+   "MG": {
+    "desc": "Magnet"
+   },
+   "OP": {
+    "desc": "Optics (Beamline)",
+    "notes": "Added"
+   },
+   "PPS": {
+    "desc": "Personnel Protection System"
+   },
+   "PS": {
+    "desc": "Power Supply"
+   },
+   "PU": {
+    "desc": "Process Utilities"
+   },
+   "RF": {
+    "desc": "RF System"
+   },
+   "TS": {
+    "desc": "Timing System"
+   },
+   "VA": {
+    "desc": "Vacuum"
+   }
+  },
+  "tertiary": {}
+ },
+ "devices": {
+  "Abs": {
+   "desc": "Absorber"
+  },
+  "ABSC": {
+   "desc": "crotch absorber",
+   "group": "absorber"
+  },
+  "ABSD": {
+   "desc": "distributed absorber",
+   "group": "absorber"
+  },
+  "ABSF": {
+   "desc": "flange absorber",
+   "group": "absorber"
+  },
+  "ABSS": {
+   "desc": "stick absorber",
+   "group": "absorber"
+  },
+  "ABSU": {
+   "desc": "Undulator absorber",
+   "notes": "Dick Hseuh request"
+  },
+  "ABSW": {
+   "desc": "wiggler absorber",
+   "group": "absorber"
+  },
+  "Annc": {
+   "desc": "Annunciator"
+  },
+  "Anode": {
+   "desc": "anode",
+   "notes": "Not used by controls?"
+  },
+  "Asm": {
+   "desc": "Assembly"
+  },
+  "AutoColl": {
+   "desc": "Autocollimator"
+  },
+  "BAKJ": {
+   "desc": "bakeout heating jackets",
+   "notes": "Not used by controls?",
+   "group": "vacuum"
+  },
+  "BC": {
+   "desc": "Bremsstrahlung Collimator"
+  },
+  "Beacon": {
+   "desc": "Warning beacon"
+  },
+  "Bend": {
+   "desc": "Dipole (magnet)",
+   "notes": "Or should we call these BM (Bending Magnet)?"
+  },
+  "BHS": {
+   "desc": "High Stability electron Beam position monitor",
+   "notes": "Mechanically isolated high stability BPMs used on insertion devices, usually undulators. Generally two per ID; High Stability electron Beam position monitor (BHS - BPM High Stability)",
+   "group": "bpm"
+  },
+  "BLA": {
+   "desc": "Large Aperture electron Beam position monitor",
+   "notes": "These are the standard BPM's mounted on the standard cross section ring chambers; Large Aperture electron Beam position monitor (BLA - BPM Large Aperture)",
+   "group": "bpm"
+  },
+  "BLW": {
+   "desc": "non-rf bellows",
+   "group": "bellows"
+  },
+  "BLWR": {
+   "desc": "rf shielded bellows",
+   "notes": "Not used?",
+   "group": "bellows"
+  },
+  "BMPS": {
+   "desc": "Bending Magnet Photon Shutter"
+  },
+  "BPM": {
+   "desc": "Beam Position Monitor",
+   "notes": "Electron Beam Position Monitor"
+  },
+  "BS": {
+   "desc": "Beam stop"
+  },
+  "BSA": {
+   "desc": "Small Aperture electron Beam position monitor",
+   "notes": "These are the electron BPMs mounted directly to ID vacuum chambers. Two or three per ID; Small Aperture electron Beam position monitor (BSA - BPM Small Aperture)",
+   "group": "bpm"
+  },
+  "BT": {
+   "desc": "Beam transport pipe/beam tube"
+  },
+  "BV": {
+   "desc": "Bypass Valve",
+   "notes": "Bybass valve is needed to protect Be/SiN etc window, which divides FOE end ES. Bypass valve opens whenever the gate valve is closed to equilibrate the vacuum pressures on both sides of the window"
+  },
+  "Cam": {
+   "desc": "Camera"
+  },
+  "Cav": {
+   "desc": "RF Cavity",
+   "notes": "Demoted from Tertiary system to Device; Cav is used in controls as device"
+  },
+  "CBx": {
+   "desc": "Coldbox"
+  },
+  "CCG": {
+   "desc": "cold cathode vacuum gauge",
+   "group": "gauge"
+  },
+  "Chl": {
+   "desc": "Chiller"
+  },
+  "CHM": {
+   "desc": "vacuum chamber"
+  },
+  "Chm": {
+   "desc": "vacuum chamber"
+  },
+  "CHMA": {
+   "desc": "aluminum chamber",
+   "group": "chamber"
+  },
+  "CHMC": {
+   "desc": "ceramic chamber",
+   "group": "chamber"
+  },
+  "CHMS": {
+   "desc": "stainless chamber",
+   "group": "chamber"
+  },
+  "Cmpr": {
+   "desc": "Compressor"
+  },
+  "Col": {
+   "desc": "Collimator"
+  },
+  "Cor": {
+   "desc": "Corrector magnet"
+  },
+  "CR": {
+   "desc": "Control Room"
+  },
+  "CRL": {
+   "desc": "Compound Refractive Lens",
+   "notes": "Do we want to add this?"
+  },
+  "CRP": {
+   "desc": "cryopump?",
+   "group": "pump"
+  },
+  "Cross": {
+   "desc": "Vacuum Cross",
+   "notes": "Vacuum equipment is located @ crrosses"
+  },
+  "Cryo": {
+   "desc": "Cryocooler",
+   "notes": "Changed from Cry"
+  },
+  "Ctrlr": {
+   "desc": "Controller"
+  },
+  "CV": {
+   "desc": "Control valve"
+  },
+  "Defl": {
+   "desc": "Deflector",
+   "notes": "Liquid surface single or double crystal"
+  },
+  "Det": {
+   "desc": "Detector"
+  },
+  "Dewar": {
+   "desc": "Dewar"
+  },
+  "Dev": {
+   "desc": "Device (generic name)"
+  },
+  "Diag": {
+   "desc": "Diagnostic"
+  },
+  "Dif": {
+   "desc": "Diffractometer"
+  },
+  "Dig": {
+   "desc": "Digitizer",
+   "notes": "Data acquisition equipment"
+  },
+  "Door": {
+   "desc": "Door"
+  },
+  "DPT": {
+   "desc": "Dipole Trim magnet",
+   "notes": "Keep consistent with DP"
+  },
+  "DV": {
+   "desc": "Drain Valve"
+  },
+  "DW": {
+   "desc": "Damping Wiggler"
+  },
+  "EM": {
+   "desc": "Experimental Module"
+  },
+  "Env": {
+   "desc": "Sample environment"
+  },
+  "EPU": {
+   "desc": "Elliptically Polarizing Undulator"
+  },
+  "EV": {
+   "desc": "Evacuation Valve"
+  },
+  "FDTH": {
+   "desc": "feedthru?",
+   "notes": "Do we need this?",
+   "group": "vacuum"
+  },
+  "FIV": {
+   "desc": "foreline isolation valve",
+   "notes": "foreline isolation valve (between TMP and MP?)",
+   "group": "valve"
+  },
+  "FLG": {
+   "desc": "flange?",
+   "notes": "Do we need this? Should it be Flng?",
+   "group": "vacuum"
+  },
+  "Fltr": {
+   "desc": "Filter",
+   "notes": "Attenuation filter (beamline)"
+  },
+  "FLW": {
+   "desc": "water flow meter",
+   "group": "vacuum"
+  },
+  "FS": {
+   "desc": "Fluorescent screen",
+   "notes": "Beamline beam visualisation screen"
+  },
+  "FT": {
+   "desc": "Fast Trim magnet"
+  },
+  "FV": {
+   "desc": "fast valve",
+   "group": "valve"
+  },
+  "FVC": {
+   "desc": "Fast valve controller",
+   "notes": "Dick Hseuh request"
+  },
+  "FVS": {
+   "desc": "fast valve sensor",
+   "notes": "fast valve sensor (which is located away from FV)",
+   "group": "valve"
+  },
+  "GHS": {
+   "desc": "Gas Handling System"
+  },
+  "Gntry": {
+   "desc": "Metrology gantry"
+  },
+  "Grt": {
+   "desc": "Grating (e.g., monochromator)"
+  },
+  "Gu": {
+   "desc": "Guillotine"
+  },
+  "GV": {
+   "desc": "gate valve (may be used for FE and BL)",
+   "group": "valve"
+  },
+  "HCor": {
+   "desc": "Horizontal Corrector Magnet"
+  },
+  "HEx": {
+   "desc": "Heat Exchanger"
+  },
+  "HFCor": {
+   "desc": "Horizontal Fast Corrector Magnet"
+  },
+  "Htr": {
+   "desc": "Heater"
+  },
+  "Hu": {
+   "desc": "Hutch (experimental)"
+  },
+  "IF": {
+   "desc": "Interface",
+   "notes": "e.g. resolver-encoder converter"
+  },
+  "IM": {
+   "desc": "Intensity monitor (e.g ion chamber, photodiode)"
+  },
+  "IO": {
+   "desc": "Input/output",
+   "notes": "e.g., PLC remote IO"
+  },
+  "IOC": {
+   "desc": "EPICS IOC"
+  },
+  "IP": {
+   "desc": "sputter ion pump",
+   "group": "pump"
+  },
+  "IPC": {
+   "desc": "ion pump controller",
+   "group": "pump"
+  },
+  "IV": {
+   "desc": "Isolation valve"
+  },
+  "IVU": {
+   "desc": "In-Vacuum Undulator"
+  },
+  "KSU": {
+   "desc": "Klystron Supply Unit"
+  },
+  "LD": {
+   "desc": "leak detector",
+   "group": "vacuum"
+  },
+  "Lbyr": {
+   "desc": "Labyrinth"
+  },
+  "Laser": {
+   "desc": "Lsr"
+  },
+  "Lens": {
+   "desc": "Lens (focussing element)"
+  },
+  "Lin": {
+   "desc": "Linac (Tanks)",
+   "notes": "Not used by controls?"
+  },
+  "LN2": {
+   "desc": "Liquid Nitrogen"
+  },
+  "Mark": {
+   "desc": "Placeholder position for calculations",
+   "notes": "Not used by controls?"
+  },
+  "MCA": {
+   "desc": "Multi-Channel Analyzer"
+  },
+  "MG": {
+   "desc": "Magnet"
+  },
+  "Mir": {
+   "desc": "Mirror"
+  },
+  "Mod": {
+   "desc": "Modulator",
+   "notes": "Was Modltr"
+  },
+  "Mon": {
+   "desc": "Monitor"
+  },
+  "Mono": {
+   "desc": "Monochromator"
+  },
+  "MP": {
+   "desc": "mechanical pump (separate name for dry MP?)",
+   "group": "pump"
+  },
+  "Mscp": {
+   "desc": "Microscope"
+  },
+  "Msk": {
+   "desc": "Mask",
+   "notes": "Fixed aperture in beamline"
+  },
+  "Mtr": {
+   "desc": "Motor",
+   "group": "motor"
+  },
+  "NEG": {
+   "desc": "non-evaporable getter pump",
+   "notes": "non-evaporable getter pump (for both cartridges and strips?)",
+   "group": "pump"
+  },
+  "NEGC": {
+   "desc": "NEG pump controller",
+   "notes": "Not used by controls?",
+   "group": "pump"
+  },
+  "NOM": {
+   "desc": "Nanometre Optical Metrology"
+  },
+  "NSW": {
+   "desc": "Network Switch",
+   "notes": "The name 'switch' is overloaded. Switch is common usage by IT"
+  },
+  "Osc": {
+   "desc": "Oscillator"
+  },
+  "Panel": {
+   "desc": "HMI Panel/Patch Panel"
+  },
+  "PCW": {
+   "desc": "Processed Chilled Water",
+   "notes": "Demoted from Secondary system to Device"
+  },
+  "PhS": {
+   "desc": "Phase Separator"
+  },
+  "PID": {
+   "desc": "PID controller (standalone or PLC)"
+  },
+  "PIV": {
+   "desc": "pump isolation valve (may be similar to RV?)",
+   "group": "valve"
+  },
+  "PLC": {
+   "desc": "Programmable Logic Controller"
+  },
+  "PRV": {
+   "desc": "pressure relief valve",
+   "group": "valve"
+  },
+  "PS": {
+   "desc": "Power supply"
+  },
+  "PSh": {
+   "desc": "Photon Shutter"
+  },
+  "Pmp": {
+   "desc": "Pump",
+   "notes": "Change to Pmp?"
+  },
+  "Quad": {
+   "desc": "Quadrupole magnet",
+   "notes": "Generic Device Descriptor"
+  },
+  "Rack": {
+   "desc": "Equipment Rack",
+   "notes": "Or ER?"
+  },
+  "RadMon": {
+   "desc": "Radiation Monitor"
+  },
+  "RAV": {
+   "desc": "right angle valve",
+   "notes": "right angle valve (may be used for bleed-up, roughing and other purposes)",
+   "group": "valve"
+  },
+  "Rcvy": {
+   "desc": "Recovery",
+   "notes": "Consider using as instance of Cmpr. Check with MD"
+  },
+  "RG": {
+   "desc": "Rack Group"
+  },
+  "RGA": {
+   "desc": "residual gas analyzer / partial pressure analyzer",
+   "group": "gauge"
+  },
+  "RP": {
+   "desc": "roughing pump (may be similar to MP)",
+   "group": "pump"
+  },
+  "RV": {
+   "desc": "roughing valve",
+   "group": "valve"
+  },
+  "SCA": {
+   "desc": "Single-Channel Analyzer"
+  },
+  "Scan": {
+   "desc": "Scan (for experiment control)",
+   "notes": "Not used by controls?"
+  },
+  "Sclr": {
+   "desc": "Scaler (e.g., SIS3820)"
+  },
+  "Scrpr": {
+   "desc": "Scraper"
+  },
+  "Sext": {
+   "desc": "Sextupole magnet",
+   "notes": "Generic Device Descriptor"
+  },
+  "SF": {
+   "desc": "Secondary Focusing"
+  },
+  "Shld": {
+   "desc": "Shield"
+  },
+  "Sh": {
+   "desc": "Shutter",
+   "notes": "Updated to Sh (from Sht)"
+  },
+  "Slt": {
+   "desc": "Slit (beam defining)"
+  },
+  "SM": {
+   "desc": "Sample mounter"
+  },
+  "Solnd": {
+   "desc": "Solenoid",
+   "notes": "Used 'Sol' instead of 'Solnd'?"
+  },
+  "Spec": {
+   "desc": "Spectrometer"
+  },
+  "Spn": {
+   "desc": "Spinner"
+  },
+  "SQuad": {
+   "desc": "Skew quadrupole"
+  },
+  "SS": {
+   "desc": "Secondary Source"
+  },
+  "SSh": {
+   "desc": "Safety Shutter"
+  },
+  "STD": {
+   "desc": "chamber stands",
+   "group": "vacuum"
+  },
+  "Stg": {
+   "desc": "Stage",
+   "notes": "Motion stage"
+  },
+  "Tbl": {
+   "desc": "Table"
+  },
+  "TC": {
+   "desc": "thermocouple for temperature",
+   "group": "vacuum"
+  },
+  "TCG": {
+   "desc": "thermal conductivity vacuum gauge",
+   "group": "gauge"
+  },
+  "TMP": {
+   "desc": "turbomolecular pump and turbopump station",
+   "notes": "turbomolecular pump and turbopump station (TMPS?)",
+   "group": "pump"
+  },
+  "TPW": {
+   "desc": "Three Pole Wiggler"
+  },
+  "TSP": {
+   "desc": "titanium sublimation pump",
+   "group": "pump"
+  },
+  "TSPC": {
+   "desc": "titanium sublimation pump controller",
+   "group": "pump"
+  },
+  "TSrv": {
+   "desc": "Terminal server"
+  },
+  "Turb": {
+   "desc": "Turbine"
+  },
+  "Txm": {
+   "desc": "Transmitter"
+  },
+  "VBD": {
+   "desc": "vacuum burst disc (or diaphragm)",
+   "group": "valve"
+  },
+  "VBx": {
+   "desc": "Valvebox"
+  },
+  "VCor": {
+   "desc": "Vertical Corrector Magnet"
+  },
+  "Ves": {
+   "desc": "Vessel"
+  },
+  "VF": {
+   "desc": "Visual Flag",
+   "notes": "For beam diagnostics"
+  },
+  "VFCor": {
+   "desc": "Vertical Fast Corrector Magnet"
+  },
+  "VFD": {
+   "desc": "Variable Frequency Drive"
+  },
+  "VGC": {
+   "desc": "vacuum gauge controller",
+   "group": "gauge"
+  },
+  "VV": {
+   "desc": "vent valve",
+   "notes": "vent valve (may be part of TMP package?)",
+   "group": "valve"
+  },
+  "Win": {
+   "desc": "Window (vacuum isolation)"
+  }
+ },
+ "signals": {
+  "Addr": {
+   "desc": "Address",
+   "notes": "Was Adr"
+  },
+  "Alrm": {
+   "desc": "Alarm"
+  },
+  "Alpha": {
+   "desc": "Alpha (physics calc)"
+  },
+  "Angle": {
+   "desc": "Angle"
+  },
+  "Beta": {
+   "desc": "Beta (physics calc)"
+  },
+  "Btn": {
+   "desc": "Button"
+  },
+  "ByPs": {
+   "desc": "Bypass"
+  },
+  "Chan": {
+   "desc": "Channel"
+  },
+  "Cmd": {
+   "desc": "Command"
+  },
+  "Cnt": {
+   "desc": "Count/number"
+  },
+  "Conc": {
+   "desc": "Concentration"
+  },
+  "Contrib": {
+   "desc": "Contribution"
+  },
+  "DB": {
+   "desc": "Database internal record"
+  },
+  "DI": {
+   "desc": "Digital input"
+  },
+  "Dir": {
+   "desc": "Direction"
+  },
+  "Div": {
+   "desc": "Divider"
+  },
+  "DO": {
+   "desc": "Digital output"
+  },
+  "Dsbl": {
+   "desc": "Disable"
+  },
+  "Dose": {
+   "desc": "Accumulated Radiation Dose"
+  },
+  "DoseRate": {
+   "desc": "Instantaneous (or average) radiation dose rate"
+  },
+  "DP": {
+   "desc": "Differential Pressure"
+  },
+  "E": {
+   "desc": "Voltage",
+   "notes": "Analog signal"
+  },
+  "Emis": {
+   "desc": "Emission"
+  },
+  "Emit": {
+   "desc": "Emittance (physics calc)"
+  },
+  "Enbl": {
+   "desc": "Enable"
+  },
+  "Enrgy": {
+   "desc": "Energy"
+  },
+  "Err": {
+   "desc": "Error",
+   "notes": "Added"
+  },
+  "EStop": {
+   "desc": "Emergency Stop"
+  },
+  "EU": {
+   "desc": "Engineering Units"
+  },
+  "Evt": {
+   "desc": "Event"
+  },
+  "F": {
+   "desc": "Flow",
+   "notes": "Analog signal"
+  },
+  "FileName": {
+   "desc": "FileName",
+   "notes": "Added"
+  },
+  "Fld": {
+   "desc": "Field (magnetic)"
+  },
+  "Flt": {
+   "desc": "Fault"
+  },
+  "Freq": {
+   "desc": "Frequency"
+  },
+  "Gain": {
+   "desc": "Gain (e.g., control loop)"
+  },
+  "I": {
+   "desc": "Current",
+   "notes": "Analog Signal"
+  },
+  "ID": {
+   "desc": "Identifier (e.g. serial number)"
+  },
+  "In": {
+   "desc": "Input (e.g., from PLC)"
+  },
+  "Ind": {
+   "desc": "Indicator (e.g. lamp, light, LED)"
+  },
+  "Inh": {
+   "desc": "Inhibit"
+  },
+  "Int": {
+   "desc": "Intensity"
+  },
+  "L": {
+   "desc": "Level",
+   "notes": "Analog signal"
+  },
+  "Lck": {
+   "desc": "Lock"
+  },
+  "Lim": {
+   "desc": "Limit"
+  },
+  "Mark": {
+   "desc": "Mark (position indicator)"
+  },
+  "Mass": {
+   "desc": "Mass"
+  },
+  "Mode": {
+   "desc": "Mode"
+  },
+  "Name": {
+   "desc": "Name",
+   "notes": "Added"
+  },
+  "Offset": {
+   "desc": "Offset"
+  },
+  "Out": {
+   "desc": "Output (e.g., from PLC)"
+  },
+  "P": {
+   "desc": "Pressure",
+   "notes": "Analog signal"
+  },
+  "PD": {
+   "desc": "Pressure differential"
+  },
+  "Permit": {
+   "desc": "Permit"
+  },
+  "Phs": {
+   "desc": "Phase"
+  },
+  "Pol": {
+   "desc": "Polarity"
+  },
+  "Pos": {
+   "desc": "Position",
+   "notes": "Digital Signal"
+  },
+  "Pwr": {
+   "desc": "Power"
+  },
+  "Rdy": {
+   "desc": "Ready"
+  },
+  "R": {
+   "desc": "Resistance (electrical) - Placeholder"
+  },
+  "Req": {
+   "desc": "Request"
+  },
+  "Res": {
+   "desc": "Resolution"
+  },
+  "RH": {
+   "desc": "Relative humidity"
+  },
+  "Ri": {
+   "desc": "Resistivity"
+  },
+  "Rslt": {
+   "desc": "Result"
+  },
+  "Rslv": {
+   "desc": "Resolver"
+  },
+  "Rsrv": {
+   "desc": "Reserved"
+  },
+  "Rst": {
+   "desc": "Reset"
+  },
+  "S": {
+   "desc": "Speed",
+   "notes": "Analog signal"
+  },
+  "Secure": {
+   "desc": "Secure"
+  },
+  "Src": {
+   "desc": "Source"
+  },
+  "Siren": {
+   "desc": "Alarm siren",
+   "notes": "Move from device list"
+  },
+  "Size": {
+   "desc": "Size"
+  },
+  "Slope": {
+   "desc": "Slope"
+  },
+  "State": {
+   "desc": "State (step in sequence)"
+  },
+  "Step": {
+   "desc": "Step"
+  },
+  "Sts": {
+   "desc": "Status"
+  },
+  "Sw": {
+   "desc": "Switch",
+   "notes": "Digital signal"
+  },
+  "T": {
+   "desc": "Temperature",
+   "notes": "Analog signal"
+  },
+  "Tbl": {
+   "desc": "Table"
+  },
+  "TD": {
+   "desc": "Temperature differential"
+  },
+  "Time": {
+   "desc": "Time",
+   "notes": "Replaces K"
+  },
+  "Trig": {
+   "desc": "Trigger"
+  },
+  "Trip": {
+   "desc": "Interlock trip"
+  },
+  "Type": {
+   "desc": "Type (of device)"
+  },
+  "Undo": {
+   "desc": "Undo"
+  },
+  "Vib": {
+   "desc": "Vibration",
+   "notes": "Analog signal; Replaces V"
+  },
+  "Val": {
+   "desc": "Value (generic signal name)"
+  },
+  "Ver": {
+   "desc": "Version"
+  },
+  "W": {
+   "desc": "Weight or Force",
+   "notes": "Analog signal"
+  },
+  "Width": {
+   "desc": "Width",
+   "notes": "Added"
+  }
+ },
+ "domains": {
+  "Arg": {
+   "desc": "Argument",
+   "notes": "Server stored value",
+   "section": "Device/database domains"
+  },
+  "Cmd": {
+   "desc": "Command",
+   "notes": "Momentary binary digital signal to device/database",
+   "section": "Device/database domains"
+  },
+  "FIrst": {
+   "desc": "First out",
+   "notes": "First out signal in set for protection system",
+   "section": "Device/database domains"
+  },
+  "I": {
+   "desc": "Indicator",
+   "notes": "Non-enumerated value read from a field device/calculation",
+   "section": "Device/database domains"
+  },
+  "Latch": {
+   "desc": "Latch",
+   "notes": "Latched signal from protection system PLC",
+   "section": "Device/database domains"
+  },
+  "Sel": {
+   "desc": "Select",
+   "notes": "Enumerated value sent to device/database",
+   "section": "Device/database domains"
+  },
+  "RB": {
+   "desc": "Readback",
+   "notes": "Confirmation of setpoint sent to field device",
+   "section": "Device/database domains"
+  },
+  "SP": {
+   "desc": "Setpoint",
+   "notes": "Non-enumerated value sent to field device",
+   "section": "Device/database domains"
+  },
+  "Sts": {
+   "desc": "Status",
+   "notes": "Enumerated value read from a device/database",
+   "section": "Device/database domains"
+  },
+  "ASub": {
+   "desc": "Array subroutine",
+   "section": "Record based domains"
+  },
+  "Buf": {
+   "desc": "Buffer",
+   "section": "Record based domains"
+  },
+  "Calc": {
+   "desc": "Calculation",
+   "section": "Record based domains"
+  },
+  "FOut": {
+   "desc": "Fanout",
+   "section": "Record based domains"
+  },
+  "Max": {
+   "desc": "Maximum",
+   "section": "Record based domains"
+  },
+  "Min": {
+   "desc": "Minimum",
+   "section": "Record based domains"
+  },
+  "PID": {
+   "desc": "PID record",
+   "section": "Record based domains"
+  }
+ },
+ "modifiers": {
+  "Arr": {
+   "desc": "Array",
+   "notes": "Used for multiple values (as in waveforms)"
+  },
+  "Avg": {
+   "desc": "Average"
+  },
+  "Cor": {
+   "desc": "Correction"
+  },
+  "Err": {
+   "desc": "Error"
+  },
+  "G": {
+   "desc": "Geometric (for emittance)"
+  },
+  "Hi": {
+   "desc": "High"
+  },
+  "Lo": {
+   "desc": "Low"
+  },
+  "N": {
+   "desc": "Normalised (for emittance)"
+  },
+  "Offset": {
+   "desc": "Offset"
+  },
+  "Orb": {
+   "desc": "Orbit"
+  }
+ },
+ "removed": {
+  "systems": {
+   "GRF": {
+    "desc": "Global RF Systems",
+    "notes": "Primary system name to cover integrating subsystems like the timing system; MD suggests will not be required",
+    "replaced_by": null
+   },
+   "Inj": {
+    "desc": "Injector",
+    "replaced_by": "INJ",
+    "notes": "renamed to INJ"
+   },
+   "PCW": {
+    "desc": "Process Chilled Water",
+    "notes": "Demote to Device; Demoted",
+    "replaced_by": "device PCW"
+   },
+   "CAV": {
+    "desc": "Cavity for an RF system",
+    "notes": "Usually used as a tertiary system name; Demote: Device Name",
+    "replaced_by": "device Cav"
+   }
+  },
+  "devices": {
+   "FGV": {
+    "desc": "Fast gate valve",
+    "notes": "Determine whether to use this or FV. Lewis Doom to decide",
+    "replaced_by": "FV"
+   },
+   "MPS": {
+    "desc": "Mirror Profiling Slits",
+    "notes": "Removed on 2016-02-29 (WL)",
+    "replaced_by": null
+   }
+  },
+  "signals": {
+   "V": {
+    "desc": "Vibration",
+    "replaced_by": "Vib",
+    "notes": "renamed to Vib"
+   },
+   "Volt": {
+    "desc": "Voltage",
+    "notes": "Delete. Use E",
+    "replaced_by": "E"
+   }
+  },
+  "domains": {
+   "Cfg": {
+    "desc": "Configuration",
+    "notes": "Server stored configuration value",
+    "replaced_by": "Arg",
+    "section": ""
+   }
+  }
+ }
+}

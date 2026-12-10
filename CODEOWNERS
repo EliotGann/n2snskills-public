@@ -1,0 +1,60 @@
+#
+# N2SN Skills Codeowners
+#
+# Pattern semantics: gitignore-like globs. **Last matching pattern wins**
+# (opposite of .gitignore). Owners are auto-requested as reviewers on
+# PRs touching matched files; if "Require review from Code Owners"
+# branch protection is enabled, those reviews are gating.
+#
+# Skills merged to main are published to every NSLS-II host, so review
+# here is change control. The DSSI change advisory board owns everything
+# by default. Skills for a single beamline (skills/nsls2-<beamline>-<topic>/)
+# are delegated to that beamline's team. Repository infrastructure comes
+# last so the board always owns it, whatever the beamline patterns match.
+#
+
+# ────────────────────────────────────────────────────────────
+# Default
+# ────────────────────────────────────────────────────────────
+*                           @nsls2/dssi-change-advisory-board
+
+# ────────────────────────────────────────────────────────────
+# Beamline skills
+# ────────────────────────────────────────────────────────────
+# Add one line per beamline in the same PR as its first skill, once the
+# beamline's GitHub team exists and has Write access to this repository.
+# Keep examples commented out: a pattern that matches no files is a dead
+# pattern.
+# /skills/nsls2-smi-*/          @nsls2/<smi-team>
+# /skills/nsls2-chx-*/          @nsls2/<chx-team>
+# /skills/nsls2-accelerator-*/  @nsls2/<accelerator-team>
+
+# ────────────────────────────────────────────────────────────
+# OpenCode plugins and agents
+# ────────────────────────────────────────────────────────────
+# Plugins are code that runs inside every OpenCode 2 process on every host, and some handle
+# credentials. Agents hold shell and edit permissions for every user who loads them. The board
+# reviews every change to either, whatever it is for.
+/opencode/**                @nsls2/dssi-change-advisory-board
+
+# ────────────────────────────────────────────────────────────
+# Repository infrastructure
+# ────────────────────────────────────────────────────────────
+# CI, scripts, lint and environment configuration, and the meta files
+# (including this file), always owned by the board.
+/.github/**                 @nsls2/dssi-change-advisory-board
+/scripts/**                 @nsls2/dssi-change-advisory-board
+/pixi.toml                  @nsls2/dssi-change-advisory-board
+/pixi.lock                  @nsls2/dssi-change-advisory-board
+/.gitattributes             @nsls2/dssi-change-advisory-board
+/.gitignore                 @nsls2/dssi-change-advisory-board
+/.pre-commit-config.yaml    @nsls2/dssi-change-advisory-board
+/.markdownlint.yaml         @nsls2/dssi-change-advisory-board
+/.yamllint.yaml             @nsls2/dssi-change-advisory-board
+/.codespellrc               @nsls2/dssi-change-advisory-board
+/zizmor.yaml                @nsls2/dssi-change-advisory-board
+/README.md                  @nsls2/dssi-change-advisory-board
+/AGENTS.md                  @nsls2/dssi-change-advisory-board
+/AI_DISCLOSURE.md           @nsls2/dssi-change-advisory-board
+/LICENSE                    @nsls2/dssi-change-advisory-board
+/CODEOWNERS                 @nsls2/dssi-change-advisory-board

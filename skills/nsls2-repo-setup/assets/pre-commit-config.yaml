@@ -1,0 +1,109 @@
+---
+# NSLS-II lint configuration (template from the nsls2-repo-setup skill).
+# Run with prek (https://prek.j178.dev), a drop-in replacement for pre-commit
+# that reads this file unchanged; upstream pre-commit reads it too.
+# The same hooks run locally on commit and in CI (.github/workflows/lint.yml),
+# which lints the files changed in a push or pull request. Tool versions for
+# the local (pixi) hooks are pinned in pixi.toml [feature.dev.dependencies];
+# upstream hooks are pinned by `rev:`. Keep both in lockstep when upgrading.
+#
+# Delete the optional groups the repository does not need (marked OPTIONAL).
+
+# Node-based hooks (markdownlint) get a pinned Node, so every run uses the same
+# release. prek uses a matching Node it finds and downloads one otherwise.
+# (Upstream pre-commit, unpinned, resolves "latest" to a pre-release such as
+# 27.0.0-alpha.0.0.0 that its nodeenv cannot parse.) Keep this on the same
+# major line as nodejs in pixi.toml.
+default_language_version:
+  node: __NODE_VERSION__
+
+repos:
+  # Generic hygiene and syntax checks (always)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: __REV_PRE_COMMIT_HOOKS__
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      # Without these arguments both hooks only look at an active merge or
+      # staged additions, so they check nothing in CI's clean checkout.
+      - id: check-merge-conflict
+        args: [--assume-in-merge]
+      - id: check-added-large-files
+        args: [--enforce-all]
+
+  # Spelling (always) and YAML (always: pixi.toml aside, most repos have YAML)
+  - repo: local
+    hooks:
+      - id: codespell
+        name: codespell (pixi dev)
+        language: system
+        entry: pixi run --frozen -e dev codespell
+        types: [text]
+      - id: yamllint
+        name: yamllint (pixi dev)
+        language: system
+        entry: pixi run --frozen -e dev yamllint
+        types: [yaml]
+      # OPTIONAL: Python. Remove both ruff hooks if there is no Python.
+      - id: ruff-check
+        name: ruff check (pixi dev)
+        language: system
+        entry: pixi run --frozen -e dev ruff check --force-exclude
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format (pixi dev)
+        language: system
+        entry: pixi run --frozen -e dev ruff format --force-exclude
+        types_or: [python, pyi]
+      # GitHub Actions security (always: the lint workflow is added)
+      - id: zizmor
+        name: zizmor (pixi dev)
+        language: system
+        entry: pixi run --frozen -e dev zizmor --config zizmor.yaml
+        files: '^\.github/workflows/.*\.ya?ml$'
+
+  # Markdown (always)
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: __REV_MARKDOWNLINT_CLI__
+    hooks:
+      - id: markdownlint
+
+  # GitHub Actions (always)
+  - repo: https://github.com/rhysd/actionlint
+    rev: __REV_ACTIONLINT__
+    hooks:
+      - id: actionlint
+
+  # OPTIONAL: shell scripts. Remove if there are no *.sh / bash scripts.
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: __REV_SHELLCHECK_PY__
+    hooks:
+      - id: shellcheck
+
+  # Secrets (always)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: __REV_GITLEAKS__
+    hooks:
+      - id: gitleaks
+      # The hook above scans staged changes only, so it finds nothing in CI.
+      # CI runs this copy (same version) on the commits being linted:
+      #   prek run gitleaks-ci --hook-stage manual [--from-ref A --to-ref B]
+      # prek sets PRE_COMMIT_FROM_REF/TO_REF from those options; without
+      # them the whole history is scanned (tracked content only; a directory
+      # scan would also read the untracked .pixi environment).
+      # -m makes git log show the patch of merge commits against each parent;
+      # without it a secret added only while resolving a merge conflict is
+      # never scanned. The fallback options are gitleaks' own defaults plus -m.
+      - id: gitleaks
+        alias: gitleaks-ci
+        name: Detect hardcoded secrets (commit range, CI)
+        stages: [manual]
+        always_run: true
+        pass_filenames: false
+        entry: >-
+          bash -c 'if [ -n "${PRE_COMMIT_FROM_REF:-}" ];
+          then exec gitleaks git --redact --verbose --log-opts="-m $PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF" .;
+          else exec gitleaks git --redact --verbose --log-opts="-m --full-history --all --diff-filter=tuxdb" .; fi'

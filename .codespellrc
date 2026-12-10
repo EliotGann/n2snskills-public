@@ -1,0 +1,8 @@
+[codespell]
+skip = pixi.lock,./.pixi,./.git,*/bnl-branding/assets/css/bnl-2021.css
+uri-ignore-words-list = *
+# bnl-2021.css is BNL's own stylesheet, copied from bnl.gov.
+# Project words codespell must accept (AKS = Azure Kubernetes Service; ALS = Advanced Light Source; BU and FO are BNL department codes;
+# INH is the NSLS-II signal code for Inhibit; ITERM is the chafa format for iTerm2;
+# NED, NEDD and NEDS are NeDi event class names).
+ignore-words-list = aks,als,bu,fo,inh,iterm,ned,nedd,neds

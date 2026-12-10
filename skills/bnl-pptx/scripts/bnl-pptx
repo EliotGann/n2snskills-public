@@ -1,0 +1,227 @@
+#!/usr/bin/env bash
+# bnl-pptx <fetch|inspect|build|check|prose|preview|view|import|review|diagram|xkcd> [args...]
+# Runs the skill's scripts in a pinned pixi environment that lives in the user's
+# cache (nothing is written into the skill directory), keeping the caller's cwd.
+#
+# `diagram in.mmd out.png|svg [--width N] [--scale S] [--theme bnl|default] [--background white|transparent]`
+# renders a Mermaid diagram (conda-forge mermaid-cli + firefox, no pip, no Chrome download).
+# `view deck.pptx [N] [--format auto|sixels|kitty|iterm|symbols] [--cell-ratio R] [--max-cols N]`
+# shows the rendered slides in the terminal with chafa (contact sheet, or slide N).
+# `xkcd N [--out DIR] [--dry-run]` downloads one xkcd comic (2x when available) and prints
+# the deck snippet (image, alt, credit and licence in the notes).
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+usage="usage: bnl-pptx <fetch|inspect|build|check|prose|preview|view|import|review|diagram|xkcd> [args...]"
+cmd="${1:-}"
+[ -n "$cmd" ] || { echo "$usage" >&2; exit 2; }
+shift
+
+view_usage="usage: bnl-pptx view deck.pptx [N] [--format auto|sixels|kitty|iterm|symbols] [--cell-ratio R] [--max-cols N]"
+
+# Print "WIDTH HEIGHT" of a PNG, read from its IHDR chunk.
+png_size() {
+  local b=()
+  read -ra b < <(od -An -tu1 -j16 -N8 "$1") || return 1
+  [ "${#b[@]}" -eq 8 ] || return 1
+  echo $(((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3])) \
+    $(((b[4] << 24) | (b[5] << 16) | (b[6] << 8) | b[7]))
+}
+
+# fit_size RATIO IMG_W IMG_H TERM_COLS TERM_ROWS MAX_COLS -> "COLS ROWS"
+# RATIO is the real character-cell width / height. Terminals such as Windows
+# Terminal assume 1:2 for pixel graphics, so chafa cannot know the true shape.
+# Fit the terminal (minus a small margin, and at most MAX_COLS wide; 0 = no
+# limit) while keeping the image aspect.
+fit_size() {
+  awk -v r="$1" -v w="$2" -v h="$3" -v tc="$4" -v tr="$5" -v mc="$6" 'BEGIN {
+    c = tc - 2; if (mc > 0 && c > mc) c = mc
+    if (c < 1) c = 1
+    a = tr - 2; if (a < 1) a = 1
+    n = c * r * h / w
+    if (n > a) { n = a; c = n * w / (h * r) }
+    c = int(c + 0.5); n = int(n + 0.5)
+    if (c < 1) c = 1
+    if (n < 1) n = 1
+    print c, n
+  }'
+}
+
+view_deck() {
+  local deck="" slide="" fmt="${BNL_PPTX_VIEW_FORMAT:-auto}" ratio="${BNL_PPTX_VIEW_CELL_RATIO:-}" maxcols="${BNL_PPTX_VIEW_MAX_COLS:-120}"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --format) [ $# -ge 2 ] || { echo "$view_usage" >&2; exit 2; }; fmt="$2"; shift 2 ;;
+      --format=*) fmt="${1#--format=}"; shift ;;
+      --cell-ratio) [ $# -ge 2 ] || { echo "$view_usage" >&2; exit 2; }; ratio="$2"; shift 2 ;;
+      --cell-ratio=*) ratio="${1#--cell-ratio=}"; shift ;;
+      --max-cols) [ $# -ge 2 ] || { echo "$view_usage" >&2; exit 2; }; maxcols="$2"; shift 2 ;;
+      --max-cols=*) maxcols="${1#--max-cols=}"; shift ;;
+      -*) echo "unknown option: $1" >&2; echo "$view_usage" >&2; exit 2 ;;
+      *)
+        if [ -z "$deck" ]; then deck="$1"
+        elif [ -z "$slide" ]; then slide="$1"
+        else echo "$view_usage" >&2; exit 2
+        fi
+        shift ;;
+    esac
+  done
+  [ -n "$deck" ] || { echo "$view_usage" >&2; exit 2; }
+  [ -f "$deck" ] || { echo "no such deck: $deck" >&2; exit 2; }
+  case "$slide" in
+    "") ;;
+    *[!0-9]*|0) echo "slide must be a positive number: $slide" >&2; exit 2 ;;
+  esac
+  case "$fmt" in
+    auto|sixels|kitty|iterm|symbols) ;;
+    *) echo "unknown format: $fmt ($view_usage)" >&2; exit 2 ;;
+  esac
+  if ! [[ "$maxcols" =~ ^[0-9]+$ ]]; then
+    echo "bad --max-cols: $maxcols (columns, 0 = no limit)" >&2
+    exit 2
+  fi
+  if [ -n "$ratio" ]; then
+    if ! [[ "$ratio" =~ ^[0-9]*\.?[0-9]+$ ]] || ! awk -v r="$ratio" 'BEGIN { exit !(r >= 0.1 && r <= 2) }'; then
+      echo "bad --cell-ratio: $ratio (cell width / height, between 0.1 and 2, e.g. 0.33)" >&2
+      exit 2
+    fi
+  fi
+
+  # Same folder as preview.py: resolved path, last suffix (any case) replaced.
+  local deck_abs deck_dir deck_base dir sheet
+  deck_abs="$(readlink -f "$deck")"
+  deck_dir="$(dirname "$deck_abs")"
+  deck_base="$(basename "$deck_abs")"
+  case "$deck_base" in
+    ?*.*) deck_base="${deck_base%.*}" ;;
+  esac
+  dir="$deck_dir/$deck_base-preview"
+  sheet="$dir/contact-sheet.png"
+  if [ ! -f "$sheet" ] || [ "$deck" -nt "$sheet" ]; then
+    echo "rendering preview ..." >&2
+    "$here/bnl-pptx" preview "$deck" >/dev/null
+  fi
+
+  local image="$sheet"
+  if [ -n "$slide" ]; then
+    local pngs=()
+    mapfile -t pngs < <(find "$dir" -maxdepth 1 -name 'slide-*.png' | sort -V)
+    slide=$((10#$slide)) # "08" is slide 8, not an octal number
+    if [ "$slide" -gt "${#pngs[@]}" ]; then
+      echo "slide $slide not found: deck has ${#pngs[@]} slides" >&2
+      exit 2
+    fi
+    image="${pngs[$((10#$slide - 1))]}"
+  fi
+
+  local chafa_cmd=()
+  if command -v chafa >/dev/null; then
+    chafa_cmd=(chafa)
+  elif command -v pixi >/dev/null; then
+    chafa_cmd=(pixi exec --quiet -s "chafa==1.18.3" -- chafa)
+  else
+    echo "bnl-pptx view needs chafa or pixi on PATH (pixi global install chafa)" >&2
+    exit 127
+  fi
+
+  if [ -n "${TMUX:-}" ] && [ "$fmt" != symbols ]; then
+    local tv
+    tv="$(tmux -V 2>/dev/null | sed -n 's/^tmux \([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')"
+    if [ -n "$tv" ] && [ "$(printf '%s\n3.4\n' "$tv" | sort -V | head -n1)" != "3.4" ]; then
+      echo "warning: tmux $tv cannot pass images through; expect blocky output." >&2
+      echo "         Run outside tmux, or use tmux 3.4+ with 'set -g allow-passthrough on'." >&2
+    fi
+  fi
+
+  local size_args=() fmt_args=()
+  if [ -n "$ratio" ] && [ -t 0 ]; then
+    local iw ih tr tc cols rows
+    if read -r iw ih < <(png_size "$image") && read -r tr tc < <(stty size 2>/dev/null); then
+      read -r cols rows < <(fit_size "$ratio" "$iw" "$ih" "$tc" "$tr" "$maxcols")
+      size_args=(--stretch -s "${cols}x${rows}")
+    fi
+  fi
+  if [ "${#size_args[@]}" -eq 0 ] && [ "$maxcols" -gt 0 ]; then
+    # No cell-ratio correction: still apply the column cap, within the terminal.
+    local _rows tcols=0 capcols="$maxcols"
+    if [ -t 0 ]; then read -r _rows tcols < <(stty size 2>/dev/null) || tcols=0; fi
+    if [ "${tcols:-0}" -gt 2 ] && [ $((tcols - 2)) -lt "$capcols" ]; then
+      capcols=$((tcols - 2))
+    fi
+    size_args=(-s "${capcols}x")
+  fi
+  [ "$fmt" = auto ] || fmt_args=(-f "$fmt")
+  exec "${chafa_cmd[@]}" "${fmt_args[@]}" "${size_args[@]}" "$image"
+}
+
+diagram_usage="usage: bnl-pptx diagram in.mmd out.png|svg [--width N] [--scale S] [--theme bnl|default] [--background white|transparent]"
+
+# Render a Mermaid file with the BNL theme. Pinned conda-forge packages in a pixi
+# environment kept in the user's cache; Firefox is the browser (no Chrome download).
+diagram_cmd() {
+  local in="" out="" width=1600 scale=2 theme=bnl bg=white
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --width) [ $# -ge 2 ] || { echo "$diagram_usage" >&2; exit 2; }; width="$2"; shift 2 ;;
+      --scale) [ $# -ge 2 ] || { echo "$diagram_usage" >&2; exit 2; }; scale="$2"; shift 2 ;;
+      --theme) [ $# -ge 2 ] || { echo "$diagram_usage" >&2; exit 2; }; theme="$2"; shift 2 ;;
+      --background) [ $# -ge 2 ] || { echo "$diagram_usage" >&2; exit 2; }; bg="$2"; shift 2 ;;
+      -*) echo "unknown option: $1" >&2; echo "$diagram_usage" >&2; exit 2 ;;
+      *) if [ -z "$in" ]; then in="$1"; elif [ -z "$out" ]; then out="$1"; else echo "$diagram_usage" >&2; exit 2; fi; shift ;;
+    esac
+  done
+  [ -n "$in" ] && [ -n "$out" ] || { echo "$diagram_usage" >&2; exit 2; }
+  [ -f "$in" ] || { echo "no such file: $in" >&2; exit 2; }
+  case "$out" in *.png|*.svg|*.pdf) ;; *) echo "output must end in .png, .svg or .pdf: $out" >&2; exit 2 ;; esac
+  [[ "$width" =~ ^[1-9][0-9]*$ ]] || { echo "bad --width: $width" >&2; exit 2; }
+  [[ "$scale" =~ ^[1-9][0-9]*(\.[0-9]+)?$ ]] || { echo "bad --scale: $scale" >&2; exit 2; }
+  case "$theme" in bnl|default) ;; *) echo "unknown theme: $theme" >&2; exit 2 ;; esac
+  case "$bg" in white|transparent) ;; *) echo "unknown background: $bg" >&2; exit 2 ;; esac
+  command -v pixi >/dev/null || { echo "bnl-pptx diagram needs pixi on PATH (https://pixi.sh)" >&2; exit 127; }
+  mkdir -p "$(dirname "$out")"
+  local abs_in abs_out
+  abs_in="$(readlink -f "$in")"; abs_out="$(cd "$(dirname "$out")" && pwd)/$(basename "$out")"
+  # Keep the pins in step with the versions this skill was tested with.
+  # The quoted script is meant to expand inside the inner bash, not here.
+  # shellcheck disable=SC2016
+  pixi exec --quiet -s "mermaid-cli==11.17.0" -s "firefox==158.0.1" -- bash -c '
+    set -euo pipefail
+    in="$1"; out="$2"; width="$3"; scale="$4"; theme="$5"; bg="$6"; here="$7"
+    tmp="$(mktemp -d)"; trap "rm -rf \"$tmp\"" EXIT
+    fonts="${XDG_CACHE_HOME:-$HOME/.cache}/bnl-pptx/fonts"
+    cat > "$tmp/fonts.conf" <<FC
+<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>
+<include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+<dir>$fonts</dir><dir>/usr/share/fonts</dir><cachedir>$tmp/fc</cachedir>
+<alias binding="same"><family>Arial</family><prefer><family>Liberation Sans</family></prefer></alias>
+</fontconfig>
+FC
+    export FONTCONFIG_FILE="$tmp/fonts.conf"
+    printf "{\"browser\":\"firefox\",\"executablePath\":\"%s\",\"args\":[]}" "$(command -v firefox)" > "$tmp/pp.json"
+    cfg=(); [ "$theme" = bnl ] && cfg=(-c "$here/mermaid-bnl.json")
+    mmdc -q -p "$tmp/pp.json" "${cfg[@]}" -i "$in" -o "$out" -w "$width" -s "$scale" -b "$bg"
+  ' _ "$abs_in" "$abs_out" "$width" "$scale" "$theme" "$bg" "$here"
+  [ -s "$abs_out" ] || { echo "diagram: no output written (check the Mermaid syntax)" >&2; exit 1; }
+  echo "wrote $out"
+}
+
+case "$cmd" in
+  fetch)   script=fetch_template.py ;;
+  inspect) script=inspect_template.py ;;
+  build)   script=build_deck.py ;;
+  check)   script=check_deck.py ;;
+  prose)   script=prose_deck.py ;;
+  preview) script=preview.py ;;
+  import)  script=import_deck.py ;;
+  review)  script=review_deck.py ;;
+  xkcd)    script=fetch_xkcd.py ;;
+  view)    view_deck "$@" ;;
+  diagram) diagram_cmd "$@"; exit 0 ;;
+  *) echo "unknown command: $cmd" >&2; exit 2 ;;
+esac
+command -v pixi >/dev/null || { echo "bnl-pptx needs pixi on PATH (https://pixi.sh)" >&2; exit 127; }
+export PYTHONDONTWRITEBYTECODE=1
+# Keep the pins in step with the versions this skill was tested with.
+exec pixi exec --quiet \
+  -s "python=3.13" -s "python-pptx==1.0.2" -s "pyyaml==6.0.3" -s "pillow>=11" \
+  -s "office2pdf==0.9.1" -s "poppler==26.09.0" -s "codespell==2.4.3" \
+  -- python "$here/$script" "$@"

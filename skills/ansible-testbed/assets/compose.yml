@@ -1,0 +1,66 @@
+---
+# Podman variant: N bare systemd+sshd targets for running Ansible against.
+# Podman auto-configures cgroups for any container whose command is /sbin/init,
+# so `privileged: true` is all that's needed.
+#
+# FOR DOCKER: systemd needs more setup. Add to EACH service:
+#     cgroup: host
+#     tmpfs: [/run, /run/lock]
+#     volumes: [ "/sys/fs/cgroup:/sys/fs/cgroup:rw", ... ]
+# (These lines confuse podman, so keep a separate docker compose file.)
+#
+# Naming split that matters:
+#   - service name (db1)      -> backend DNS name peers resolve each other by
+#   - hostname   (db-target-1)-> VM-like hostname the box reports
+#   - 127.0.0.1:<port>:22     -> how Ansible SSHes in (unique host port each)
+#
+# Usage (macOS/podman: export DOCKER_HOST at the podman machine socket first):
+#   podman-compose -f compose.yml up -d
+services:
+  db1:
+    build: ./almalinux            # dir containing the Containerfile
+    hostname: db-target-1
+    privileged: true
+    volumes:
+      # :ro,z -> the z is required on SELinux hosts (RHEL/Fedora) or sshd can't read it
+      - ./ssh/authorized_keys:/root/.ssh/authorized_keys:ro,z
+      - db1_data:/var/lib/pgsql   # named volume: data survives up/down (omit for ephemeral)
+    ports:
+      - 127.0.0.1:2221:22         # Ansible SSH (loopback only)
+      - 127.0.0.1:5432:5432       # service port, reachable once the playbook installs it
+    restart: unless-stopped
+    networks: [backend]
+    # Stays unhealthy until the playbook installs the service and it listens.
+    # /dev/tcp is a bash builtin, so no extra packages are needed in the image.
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/5432' 2>/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  db2:
+    build: ./almalinux
+    hostname: db-target-2
+    privileged: true
+    volumes:
+      - ./ssh/authorized_keys:/root/.ssh/authorized_keys:ro,z
+      - db2_data:/var/lib/pgsql
+    ports:
+      - 127.0.0.1:2223:22
+      - 127.0.0.1:5433:5432
+    restart: unless-stopped
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/5432' 2>/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  db1_data:
+  db2_data:
+
+networks:
+  backend: {}

@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.env
+
+# pixi (the lock file IS committed; only the local envs are ignored)
+.pixi/
+
+# Tool caches
+.ruff_cache/
+
+# Site files copied here for local testing (rendered by the deployment, never
+# committed; see "Site-specific facts" in the README). No trailing slash, so a
+# symlink named _site is ignored as well as a directory.
+/skills/_site

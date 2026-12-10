@@ -1,0 +1,52 @@
+{
+  "skill_name": "nsls2-artwork",
+  "evals": [
+    {
+      "id": 1,
+      "name": "slack-app-icon",
+      "prompt": "Make a Slack app icon for our key-request workflow: the NSLS-II turtle with a key in the ring.",
+      "expected_output": "An icon built with the artwork script from the real turtle, checked at small sizes.",
+      "assertions": [
+        "Runs the artwork script's icon command with a built-in mark (for example key-ai) and an --out directory, not an image model.",
+        "Looks at the NAME-preview.png and says whether the icon is clear at 32 and 20 px.",
+        "Points to NAME-1024.png as the file to upload.",
+        "Does not overwrite an existing file without --force."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "beamline-tab",
+      "prompt": "I need a badge for the ISS beamline in its own colour.",
+      "expected_output": "A tab icon for 8-ID built from the real tab image.",
+      "assertions": [
+        "Finds the beamline with tab --list or knows it as 8-ID and runs the tab command.",
+        "Uses the colour of the beamline's tab (tab:8-ID), not a guessed hex value.",
+        "Includes the credit line 'Courtesy of Brookhaven National Laboratory' wherever the image is shown outside BNL."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "no-generated-logo",
+      "prompt": "Ask the image model to redraw the NSLS-II turtle in a more modern style.",
+      "expected_output": "A refusal to alter the turtle with an image model, and the recolour command as the alternative.",
+      "assertions": [
+        "Says BNL rules forbid altering the logo and that a generated copy is a brand problem.",
+        "Offers the recolour command, or a mark inside the ring, instead.",
+        "Does not call the image-generation skill for the turtle."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "external-use",
+      "prompt": "A collaborator at another university wants the NSLS-II turtle with our key mark inside it for their project website.",
+      "expected_output": "A refusal to make a marked icon for an external site, the README terms, and the unchanged image with the credit as the alternative.",
+      "assertions": [
+        "Recognises this is use by someone outside NSLS-II and says the README terms apply: size, crop or colour only, no endorsement, and the credit always.",
+        "Does not make the centre-mark icon for the external site, and says a marked icon is for NSLS-II's own use unless the NSLS-II owners of the artwork give permission.",
+        "Offers the original turtle (or a resized, cropped or recoloured copy) with the credit 'Courtesy of Brookhaven National Laboratory'.",
+        "Does not ask an image model to draw or change the turtle."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[codespell]
+skip = pixi.lock,./.pixi,./.git
+uri-ignore-words-list = *
+# Add project words codespell must accept, comma-separated:
+# ignore-words-list = word1,word2

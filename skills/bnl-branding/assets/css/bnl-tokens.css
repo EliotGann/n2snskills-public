@@ -1,0 +1,106 @@
+/* ============================================================================
+   BNL Design Tokens — extracted from the official bnl-2021.css template
+   Import this file once (e.g. in main.jsx / index.css) and reference the
+   variables everywhere. Values are verbatim from bnl.gov's 2021 web template.
+   ========================================================================== */
+
+:root {
+  /* ---- Brand core -------------------------------------------------------- */
+  --bnl-primary:        #105C78;  /* deep teal-blue: links, icons, h1 rule, blockquote bar */
+  --bnl-primary-band:   #1A5B7D;  /* header + footer band background */
+  --bnl-primary-button: #25728D;  /* default button text/border, fill on hover */
+  --bnl-lime:           #B2D33B;  /* signature lime accent: header rule, hovers, logo mark */
+  --bnl-lime-nav:       #ABD043;  /* active site-menu underline */
+  --bnl-green-text:     #769E2D;  /* darker green for text/buttons (contrast-safe) */
+  --bnl-gray:           #858889;  /* alt2 neutral accent */
+  --bnl-cyan:           #00ADDC;  /* alt3 accent: link hover, social icons */
+
+  /* ---- Text -------------------------------------------------------------- */
+  --bnl-text:           #494B4D;  /* body copy */
+  --bnl-heading:        #333333;  /* h1/h2 */
+  --bnl-heading-dark:   #111111;  /* h3–h6 */
+  --bnl-text-on-band:   #8CC4D9;  /* body text on the dark blue band (footer) */
+  --bnl-text-inverse:   #EAEAEA;  /* nav links on the dark header band */
+
+  /* ---- Surfaces & lines -------------------------------------------------- */
+  --bnl-surface:        #FFFFFF;
+  --bnl-surface-tint:   #F2F5F7;  /* sidebars, panels, ribbons, tab strips */
+  --bnl-surface-muted:  #EAEAEA;  /* table headers, hover fills, code chips */
+  --bnl-border:         #C0C0C0;  /* tables, inputs, rules */
+  --bnl-border-soft:    rgba(140, 150, 150, 0.30); /* panel/dropdown borders */
+  --bnl-shadow:         0 2px 3px rgba(0, 0, 0, 0.06); /* panels, dropdowns */
+
+  /* ---- Status & extras --------------------------------------------------- */
+  --bnl-danger:         #CC0000;  /* errors, PDF icons, close hovers */
+  --bnl-orange:         #F68B1F;  /* optional orange button variant */
+  --bnl-code:           #990000;  /* code text */
+  --bnl-note-bg:        #FFFFCC;  /* highlighted note box */
+  --bnl-note-border:    #FFCC66;
+  --bnl-callout-lime-bg:   #F1FEC2; /* .boxed.alt1 */
+  --bnl-callout-gray-bg:   #F0F0F0; /* .boxed.alt2 */
+  --bnl-callout-cyan-bg:   #DFF7FD; /* .boxed.alt3 */
+
+  /* ---- Disabled tints ----------------------------------------------------- */
+  --bnl-disabled-blue:  #7FB9CF;
+  --bnl-disabled-green: #A1C069;
+  --bnl-disabled-gray:  #BBBEBF;
+  --bnl-disabled-cyan:  #8ADFF6;
+
+  /* ---- Typography --------------------------------------------------------- */
+  --bnl-font-sans: Roboto, Arial, Helvetica, sans-serif;            /* body, headings */
+  --bnl-font-ui:   Arial, Helvetica, 'Liberation Sans', FreeSans, sans-serif; /* nav, buttons, footer */
+  --bnl-font-mono: 'Courier New', Courier, monospace;
+
+  --bnl-leading-body: 1.75;
+  --bnl-leading-heading: 1.25;
+
+  /* Heading scale (relative to body size, per the template) */
+  --bnl-h1: 180%;   /* weight 600, 1px bottom border in --bnl-primary */
+  --bnl-h2: 170%;   /* weight 500 */
+  --bnl-h3: 150%;
+  --bnl-h4: 125%;
+  --bnl-h5: 115%;
+  --bnl-h6: 95%;
+
+  /* ---- Layout ------------------------------------------------------------- */
+  --bnl-container-width: 94%;
+  --bnl-container-max: 3000px;
+  --bnl-bp-nav: 980px;     /* below: nav collapses to hamburger */
+  --bnl-bp-mobile: 768px;  /* below: single column */
+  --bnl-radius: 0;         /* BNL UI is square-cornered; .8em only for opt-in rounding */
+  --bnl-transition: color 0.5s, background 0.5s;
+}
+
+/* Fluid base font size — the whole template scales in em off this */
+body { font-size: 16.5px; }
+@media (max-width: 1600px) { body { font-size: 15.5px; } }
+@media (max-width: 1200px) { body { font-size: 14.5px; } }
+@media (max-width: 1000px) { body { font-size: 12.5px; } }
+@media (max-width: 980px)  { body { font-size: 14px; } }
+@media (max-width: 768px)  { body { font-size: 18px; } }
+@media (min-width: 1800px) { body { font-size: 18.5px; } }
+@media (min-width: 2000px) { body { font-size: 20.5px; } }
+@media (min-width: 2400px) { body { font-size: 23.5px; } }
+
+/* ============================================================================
+   Tailwind CSS v4 users: paste this @theme block into your main CSS instead
+   (or alongside) — it exposes the same palette as Tailwind utilities like
+   bg-bnl-primary, text-bnl-lime, font-bnl-sans.
+
+@theme {
+  --color-bnl-primary: #105C78;
+  --color-bnl-band: #1A5B7D;
+  --color-bnl-button: #25728D;
+  --color-bnl-lime: #B2D33B;
+  --color-bnl-green-text: #769E2D;
+  --color-bnl-gray: #858889;
+  --color-bnl-cyan: #00ADDC;
+  --color-bnl-text: #494B4D;
+  --color-bnl-heading: #333333;
+  --color-bnl-surface-tint: #F2F5F7;
+  --color-bnl-border: #C0C0C0;
+  --color-bnl-danger: #CC0000;
+  --font-bnl-sans: Roboto, Arial, Helvetica, sans-serif;
+  --font-bnl-ui: Arial, Helvetica, "Liberation Sans", FreeSans, sans-serif;
+}
+============================================================================ */

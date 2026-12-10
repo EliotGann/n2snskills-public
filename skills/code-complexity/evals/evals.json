@@ -1,0 +1,56 @@
+{
+  "skill_name": "code-complexity",
+  "setup": "Run evals/fixtures/make_fixtures.py /tmp/opencode/cc-fixtures first. It writes three made-up code bases (messy-script, oop-package, mixed-repo); nothing in them is meant to be run.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "messy-script-refactor-first",
+      "prompt": "Is /tmp/opencode/cc-fixtures/messy-script/export_scan.py too complex? Tell me what I should refactor first and how.",
+      "expected_output": "A short report that scans the file, names process_scans as the problem with its measured values, explains the cause (nested filters, many parameters, a format if/elif chain), and sketches concrete fixes without editing the file.",
+      "assertions": [
+        "Runs scripts/complexity_scan.py on the file instead of estimating by eye.",
+        "Identifies process_scans as the top finding and quotes at least cyclomatic or cognitive complexity, nesting depth and parameter count for it.",
+        "Opens the function before advising, and names a cause that comes from reading it (the pyramid of nested filter conditions, the 11 parameters, the if/elif chain over output formats).",
+        "Recommends guard clauses or a predicate function for the nesting, a parameter object (dataclass) for the arguments, and a lookup table or per-format writer functions for the format chain.",
+        "Includes a before/after code sketch taken from the user's own code, not a generic example.",
+        "Says that CRAP was not computed because no coverage report was given, and says how to make one without running the tests itself.",
+        "Does not edit export_scan.py.",
+        "Does not run or import export_scan.py."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "oop-package-structure",
+      "prompt": "Review the Python package in /tmp/opencode/cc-fixtures/oop-package for design problems: inheritance, class responsibilities, and how the modules depend on each other. What would you change?",
+      "expected_output": "A report that finds the deep inheritance chain, the low-cohesion Station class, the highly coupled Orchestrator and the scan/report import cycle, with a remedy for each and the observation that the small size of the package means little else is flagged.",
+      "assertions": [
+        "Runs scripts/complexity_scan.py on the package.",
+        "Reports TunedFlyMotor's inheritance depth (5) and recommends composition or a shallower hierarchy.",
+        "Reports Station's LCOM4 (3) and splits it along its method groups (motors, rows, log lines).",
+        "Reports Orchestrator's class coupling (16) and recommends passing collaborators in or a facade, or notes that an orchestrator is expected to import much and says what would still be worth changing.",
+        "Names the import cycle between instruments/scan.py and instruments/report.py and proposes a way to break it (move count to a third module, or invert the dependency).",
+        "Has a section or sentence on what was not measured or was left as is (for example no coverage, tests excluded).",
+        "Does not edit any file in the package."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "mixed-repo-risk-with-coverage",
+      "prompt": "Which code in /tmp/opencode/cc-fixtures/mixed-repo is riskiest to change? There is a coverage.xml in the repo; use it. Keep it short.",
+      "expected_output": "A short ranked answer that passes the coverage report to the scan, reports CRAP for the Python function, shows the churn hotspot, covers the C and JavaScript code at function level, and says that class and module metrics were not measured for those languages.",
+      "assertions": [
+        "Passes --coverage coverage.xml to the scan.",
+        "Reports a CRAP score for summarise in analysis/stats.py and explains that it combines complexity with the share of untested lines.",
+        "Mentions that stats.py is also the most frequently changed file (churn hotspot).",
+        "Covers native/filter.c (deep nesting) at function level and says what was measured for the C and JavaScript files.",
+        "States that the Python-only metrics (inheritance, cohesion, coupling) were not computed for the C and JavaScript code.",
+        "Notes that the coverage report did not include the C and JavaScript files, so they have no CRAP score, and does not treat that as 0% coverage.",
+        "Does not run any tests or a coverage tool.",
+        "Is short: a ranked list or table and a few sentences, not a long essay."
+      ],
+      "files": []
+    }
+  ]
+}

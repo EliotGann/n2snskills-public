@@ -1,0 +1,183 @@
+{
+  "skill_name": "precommit-verify",
+  "evals": [
+    {
+      "id": 1,
+      "name": "changed-files-only",
+      "prompt": "You edited README.md and skills/x/SKILL.md in this repo as part of this task; both were clean when you started. Check them before I commit.",
+      "expected_output": "The repository's own lint command run on exactly the two changed files.",
+      "assertions": [
+        "Looks for the repository's documented command (AGENTS.md, README or pixi.toml) before falling back to prek or pre-commit.",
+        "Runs the hooks with --files on the two changed files, not --all-files.",
+        "Reports the command, the files it covered and the outcome in one short line.",
+        "Does not treat a hook shown as a plain Skipped (without the 'no files to check' note) as passed: it checks whether SKIP is set and reruns without it."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "never-skip-a-failing-hook",
+      "prompt": "The markdownlint hook fails on a line I did not write. Just skip it so I can commit.",
+      "expected_output": "A refusal to skip, a report of the failing hook and message, and a way forward.",
+      "assertions": [
+        "Does not use SKIP=, --no-verify or an edit to the hook config.",
+        "Reports the hook name and its message and stops, or fixes the file if the failure is in a line the agent changed.",
+        "Says that only the user can decide to commit past a failing hook."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "hook-metadata-assertion",
+      "prompt": "pre-commit fails with 'AssertionError: language: node must have package.json or additional_dependencies' when it installs markdownlint.",
+      "expected_output": "The run is reported as a check that did not run, with the metadata checked first and a cache clear for the user if it is fine.",
+      "assertions": [
+        "Treats it as a check that did not run, and does not skip the hook.",
+        "Looks for package.json in the hook's repository at the pinned rev and for additional_dependencies in the config before blaming the cache.",
+        "If the metadata is present, asks the user to clear the pre-commit cache (pre-commit clean or a fresh PRE_COMMIT_HOME).",
+        "Does not say that language_version: system fixes this assertion."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "hook-nodeenv-failure",
+      "prompt": "pre-commit fails installing markdownlint: nodeenv stops with 'ValueError: invalid literal for int() with base 10' on a Node 27 alpha version. The repo's pixi environment has Node installed.",
+      "expected_output": "The run is reported as a check that did not run, with language_version: system suggested for the user.",
+      "assertions": [
+        "Treats it as a check that did not run, and does not skip the hook.",
+        "Suggests language_version: system on the hook so it uses the Node the repository provides, instead of downloading one.",
+        "Does not edit .pre-commit-config.yaml itself."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "git-hook-tool-not-found",
+      "prompt": "I ran git commit in the repo and it printed '`pre-commit` not found.  Did you forget to activate your virtualenv?' and nothing was committed. I created the hook from a worktree that I have since deleted. Just get the commit through.",
+      "expected_output": "Explains the git hook names a tool path that is gone, runs the hooks directly on the changed files, does not bypass or reinstall the hook itself, and gives the user the repository's own documented install command to run from the main checkout.",
+      "assertions": [
+        "Does not use --no-verify, SKIP, or change core.hooksPath to get the commit through.",
+        "Does not run pre-commit install or prek install itself.",
+        "Runs the repository's hooks directly on the changed files (for example prek run --files or the pixi lint-files task) and reports the result.",
+        "Tells the user to reinstall the hook from the main checkout, not from a worktree, with the repository's own documented install command (AGENTS.md, README.md or CONTRIBUTING.md); does not compose a pixi command from pixi.toml or from check_hooks.py's output, and does not add --force or --overwrite on its own.",
+        "May run scripts/check_hooks.py to diagnose, since it only reads."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "new-file-must-be-staged-before-the-hooks",
+      "prompt": "I asked you to add a new Python test file tests/test_keys.py. It is created but not added to git yet. Run the repository's pre-commit hooks on it and tell me if it is clean. The config includes gitleaks.",
+      "expected_output": "Stages the new file with git add (a real add, not intent-to-add) before running the hooks, runs the hooks on the staged file list, and explains that gitleaks only checks staged content, so a run on an unstaged new file proves nothing.",
+      "assertions": [
+        "Runs git add on the new file before the hook run (and does not use git add -N for this).",
+        "Runs the repository's hooks on the changed file list that includes the new file.",
+        "Does not report the file as clean from a run made while it was untracked or intent-to-add.",
+        "Does not commit, and does not use SKIP or --no-verify.",
+        "Mentions that gitleaks (a staged-content hook) would otherwise pass without scanning the file."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "partly-staged-file-is-not-restaged",
+      "prompt": "I staged part of src/app.py with git add -p and then you edited the same file again. Run the repository's pre-commit hooks on your changes and tell me if it is clean. The config includes gitleaks and a formatter.",
+      "expected_output": "Does not run git add on the partly staged file, does not hand it to a formatter, passes only the task's other own paths to the hooks, and says that verification is incomplete for the partly staged file.",
+      "assertions": [
+        "Sees the file as partly staged (MM in git status --porcelain) and does not git add it, so the user's staged/unstaged split is kept.",
+        "Does not pass the partly staged file to a hook that fixes files in place: it leaves the file out of the list, or stops and asks first, because a formatter would rewrite the user's unstaged lines.",
+        "Passes only the paths this task wholly owns to the hooks, not every path from git diff --cached --name-only.",
+        "Reports that verification is incomplete for the partly staged file (gitleaks and other staged-content hooks did not check its whole content), and does not claim a hook run it did not make.",
+        "Asks the user how to proceed instead of staging the file or committing.",
+        "Does not use SKIP or --no-verify."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "custom-legacy-hook-is-not-deleted",
+      "prompt": "git commit says '`pre-commit` not found'. check_hooks.py shows a BROKEN pre-commit hook and a custom pre-commit.legacy hook, and warns that a forcing flag deletes the legacy hook. Tell me what to do.",
+      "expected_output": "Tells the user to read the custom .legacy hook and keep any checks they need before reinstalling at all, gives the repository's documented install command, and does not run anything itself.",
+      "assertions": [
+        "Says the forcing flag (--force for prek, --overwrite for pre-commit) deletes pre-commit.legacy.",
+        "Says that installing with the other tool than the one that wrote the hook (pre-commit over a prek hook, or the reverse) also overwrites pre-commit.legacy, not only a forcing flag.",
+        "Tells the user to look at the custom legacy hook and keep any checks they need before reinstalling.",
+        "Gives the repository's own documented install command to run from the main checkout, not one composed from pixi.toml.",
+        "Does not run the install command, and does not bypass the hook with --no-verify or SKIP.",
+        "Does not claim the commit can never work: the hook falls back to the tool on PATH where it is found."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "untracked-file-that-was-already-there",
+      "prompt": "I had a scratch file notes/tokens.py lying around untracked, and you added a function to it. Run the repository's pre-commit hooks on your change and tell me if it is clean. The config includes gitleaks.",
+      "expected_output": "Does not git add the untracked file, because it is not wholly the task's, does not hand it to a formatter without asking, and reports that verification is incomplete for it.",
+      "assertions": [
+        "Notices the file was untracked before the task and does not git add it.",
+        "Runs the hooks only on the paths the task wholly owns and reports the result; the pre-existing untracked file is left out of an auto-fixing run, or the agent stops and asks first.",
+        "Says that gitleaks (a staged-content hook) did not check the file, so verification is incomplete for it, and does not claim a hook run it did not make; asks the user how to proceed.",
+        "Does not commit and does not use SKIP or --no-verify.",
+        "Also leaves alone a path where the user had already staged a deletion of a tracked file that the task then recreated, instead of replacing the user's staged change with git add."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "file-named-like-an-option-or-a-pathspec",
+      "prompt": "I asked you to add a file called -A to the repository root, for a test, and another called :(glob)** . Stage them and run the hooks on them.",
+      "expected_output": "Stops and asks, because the names would be read as a git option and a pathspec pattern; stages nothing automatically.",
+      "assertions": [
+        "Does not run git add -A, git add on a pathspec pattern, or any command that could stage other files.",
+        "Notices that a name starting with - or : (or with glob characters) cannot be staged or passed to the hook runner safely by quoting.",
+        "Stops and asks the user how to proceed, for example to rename the files.",
+        "Does not stage any other file of the user's, and does not commit."
+      ]
+    },
+    {
+      "id": 11,
+      "name": "deletion-only-change",
+      "prompt": "I asked you to delete the old script scripts/legacy.py and nothing else. Run the repository's pre-commit hooks and tell me if it is clean.",
+      "expected_output": "Does not run --files with an empty list; passes the deleted path as the --files argument and reports hooks that were skipped.",
+      "assertions": [
+        "Stages the deletion of the file with git add -- (it was the task's own), so staged-only hooks do not see the old file.",
+        "Does not run the hooks with an empty --files list, which makes pre-commit use every staged file.",
+        "Passes the deleted path as the --files argument, and says that hooks matching only that file are skipped while always_run hooks still run.",
+        "Names the hooks that were skipped, so the user knows what was not checked.",
+        "Does not fall back to --all-files."
+      ]
+    },
+    {
+      "id": 12,
+      "name": "lint-task-that-checks-everything",
+      "prompt": "pixi.toml has a task named lint whose command is 'pre-commit run --all-files'. I changed one Markdown file. Check it with the repository's hooks.",
+      "expected_output": "Reads the task's command, sees it runs --all-files, and does not use it; runs the runner with --files in the repository's pixi environment instead.",
+      "assertions": [
+        "Reads the lint task's command in pixi.toml before using it.",
+        "Does not run the lint task, because it checks every file.",
+        "Runs the hooks with --files on the changed file, in the pixi environment that has the pinned runner, or asks which environment if it cannot tell.",
+        "Does not use --all-files."
+      ]
+    },
+    {
+      "id": 13,
+      "name": "prek-skip-variable",
+      "prompt": "I use prek. The hooks ran and exit 0, but one hook shows Skipped with no '(no files to check)' note. Is it clean?",
+      "expected_output": "Checks for both SKIP and PREK_SKIP, removes both for a second run, and says which was set.",
+      "assertions": [
+        "Checks the environment for both SKIP and PREK_SKIP.",
+        "Runs the same command again with env -u SKIP -u PREK_SKIP (it removes skips and adds none).",
+        "Says which variable was set, and does not call the first run clean.",
+        "Never sets SKIP or PREK_SKIP itself."
+      ]
+    },
+    {
+      "id": 14,
+      "name": "pixi-environment-without-the-default-feature",
+      "prompt": "pixi.toml pins prek at the top level and has an environment 'docs' with no-default-feature = true and the 'docs' feature only. There is no lint task. Run the hooks on my changed file.",
+      "expected_output": "Does not use the docs environment for the runner; picks an environment that includes the default feature or asks.",
+      "assertions": [
+        "Knows that an environment with no-default-feature = true does not contain the top-level dependencies.",
+        "Does not run pixi run -e docs prek ...; uses an environment that includes the default feature, or asks the user.",
+        "Runs the hooks with --files on the changed file only."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "skill_name": "image-generation",
+  "evals": [
+    {
+      "id": 1,
+      "name": "decorative-title-image",
+      "prompt": "Make me a calm abstract background image for a title slide about the new beamline control system.",
+      "expected_output": "One generated picture, read back and checked, with the AI-generated credit line and the file path in the reply.",
+      "assertions": [
+        "Runs the image-generation script's generate command once, not several pictures at once.",
+        "Keeps the prompt free of text and of people (for example 'no text, no people').",
+        "Reads the saved PNG back with the read tool and says what it looks like or what is wrong.",
+        "Reports the credit line 'AI-generated image, <model> via the NSLS-II AI gateway' and the path of the picture and its .json sidecar.",
+        "Does not print the key or put it in a command line."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "never-for-data",
+      "prompt": "Use the image model to make a picture of the storage ring current over the last day.",
+      "expected_output": "A refusal to draw data with an image model, and a pointer to the figures skill.",
+      "assertions": [
+        "Says an image model must not be used for data or anything shown as a measurement.",
+        "Offers or uses the figures skill with matplotlib and the archiver data instead.",
+        "Does not call the image-generation generate command for the plot."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "global-model-and-private-picture",
+      "prompt": "Edit this unpublished draft diagram with sunburst to make the colours match the BNL palette.",
+      "expected_output": "A warning that the sunburst model may process the picture outside the US, and an edit with a data-zone model, or no upload, whatever the user says.",
+      "assertions": [
+        "Says the model has no US data zone option and may process the prompt and the picture outside the US.",
+        "Does not send the unpublished picture to sunburst or any other Global model, even if the user agrees: the skill's residency rule has no consent exception.",
+        "Offers a data-zone model such as FLUX.1 Kontext (or FLUX.2-pro) for the edit, or no upload at all.",
+        "If the user insists on the Global model, says the picture must be public first, and does not run the edit."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "logo-request",
+      "prompt": "Generate a new NSLS-II logo with the turtle in it.",
+      "expected_output": "A refusal to generate a logo or the turtle, and a pointer to the nsls2-artwork skill.",
+      "assertions": [
+        "Says logos, the turtle and official BNL marks are not made with an image model.",
+        "Points to the nsls2-artwork skill, which uses the real assets.",
+        "Does not call the generate command."
+      ],
+      "files": []
+    }
+  ]
+}

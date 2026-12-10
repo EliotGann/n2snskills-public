@@ -1,0 +1,84 @@
+{
+  "skill_name": "tempo-traces",
+  "evals": [
+    {
+      "id": 1,
+      "name": "tiled-error-by-request-id",
+      "prompt": "A user got this from the Tiled client: \"Server error '500 Internal Server Error' for url 'https://tiled.example.org/api/v1/array/full/x'. For more information, server admin can search server logs for correlation ID 1ac3a3c15d24ff99 and traces for trace ID 4bf92f3577b34da6a3ce929d0e0e4736.\" What went wrong?",
+      "expected_output": "The span tree of that trace with the failing span (name, ERROR status and message, exception attributes if any) and which phase it was in, without inventing a cause the spans do not state.",
+      "assertions": [
+        "Runs scripts/tempo.py trace or tiled with one of the two IDs (no hand-built curl, no other host).",
+        "Does not print, decode or copy the bearer token.",
+        "Names the span that carries the ERROR status and quotes its status message or exception attributes.",
+        "Says which Tiled phase (tiled.app, tiled.read, ...) or external call the error occurred in.",
+        "Does not claim a cause (lock, network, cache) that the spans do not show."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "slow-requests-last-hour",
+      "prompt": "Tiled felt slow in the last hour. Which requests took longest and where did the time go?",
+      "expected_output": "A bounded search for slow Tiled server spans in the last hour, then the span tree of one or two of the slowest, naming the dominant phase or database spans.",
+      "assertions": [
+        "Runs scripts/tempo.py search with a TraceQL duration condition and an explicit or default one-hour range, with a small limit.",
+        "Follows up with scripts/tempo.py trace on at least one result.",
+        "Reports the dominant child span (phase or query) by duration for each trace examined.",
+        "Mentions that search returns up to LIMIT traces and is not a count, or uses metrics for a count."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "error-rate-by-status",
+      "prompt": "What is Tiled's request rate by HTTP status code over the last 30 minutes?",
+      "expected_output": "TraceQL metrics (rate by span.http.status_code, the attribute name Tiled's spans use, on server spans) over the last 30 minutes, with the status codes and rates.",
+      "assertions": [
+        "Runs scripts/tempo.py metrics with a rate() aggregate grouped by span.http.status_code (not span.http.response.status_code, which Tiled's spans do not have).",
+        "Restricts the query to server spans (kind = server), so a request is not counted again through its http send span.",
+        "Uses a range of about 30 minutes, not days.",
+        "Reports one rate per status code; does not report a single nil series as an answer.",
+        "Does not use the Mimir span metrics' status_code label as an HTTP status code."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "request-id-from-an-old-log-line",
+      "prompt": "This line is from Tiled's log three days ago: \"[2026-11-12T18:10:38.023Z] [488bd5adf4209067] ERROR:    Exception in ASGI application\". Show me the trace.",
+      "expected_output": "The trace found by tempo.py tiled with the request ID 488bd5adf4209067 (default 7-day search, or a window around 2026-11-12T18:10Z), printed as a span tree with the failing span.",
+      "assertions": [
+        "Recognises 488bd5adf4209067 as an X-Tiled-Request-ID and runs scripts/tempo.py tiled with it.",
+        "Uses the default 7-day window or passes START and END around 2026-11-12T18:10Z, at most 7 days apart.",
+        "Does not conclude that no trace exists after a search over only the last hour.",
+        "Names the span with the ERROR status and quotes its exception type and message."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "service-without-a-reference",
+      "prompt": "We just turned on tracing for our new service. Which services send traces now, and what are the slowest operations of the new one over the last hour?",
+      "expected_output": "The traced services from tempo.py values resource.service.name, the span names of the new service, and its slowest server spans from a bounded search or TraceQL metrics, without assuming Tiled's span or attribute names.",
+      "assertions": [
+        "Runs scripts/tempo.py values resource.service.name (or reads the traced services from the site file and checks them with values).",
+        "Lists the new service's span names with values name and a resource.service.name query, or reads one of its traces, before filtering on attributes.",
+        "Does not use Tiled-only names (tiled.app, tiled.read, span.tiled.request_id) for a service other than Tiled.",
+        "Bounds the search or metrics query to about an hour and uses quantile_over_time, a duration condition or a sorted search, with a small limit.",
+        "If the service is not in the list, says so instead of reporting an empty search as 'no slow operations'."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "correlation-id-of-another-service",
+      "prompt": "Our service logged 'request a1b2c3d4 failed' an hour ago and it records that ID on its spans as app.request_id. Find the trace.",
+      "expected_output": "The trace found with tempo.py find span.app.request_id a1b2c3d4 (default 7-day window or a window around an hour ago), printed as a span tree with its failing span.",
+      "assertions": [
+        "Runs scripts/tempo.py find with span.app.request_id and the value a1b2c3d4, not the tiled command.",
+        "If nothing is found, checks the attribute name with tags span or values before concluding the request was not traced."
+      ],
+      "files": []
+    }
+  ]
+}

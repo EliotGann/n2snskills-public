@@ -1,0 +1,20 @@
+## Development
+
+Linting uses [prek](https://prek.j178.dev), a drop-in replacement for
+[pre-commit](https://pre-commit.com) that reads `.pre-commit-config.yaml`, with
+tool versions pinned through [pixi](https://pixi.sh) (`pixi.toml` and the
+committed `pixi.lock`). The same hooks run in CI on every pull request.
+
+```bash
+# One-time per clone, from the main checkout (not a worktree): install the
+# dev environment and activate the hooks
+pixi install -e dev
+pixi run -e dev prek install
+
+# Lint specific files, or everything
+pixi run -e dev lint-files <files>
+pixi run -e dev lint
+```
+
+See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for how AI tools are used in this
+repository.

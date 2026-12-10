@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# image-enhance <analyse|enhance|compare> [args...]
+# Runs enhance.py in a pinned pixi environment that lives in the user's cache
+# (nothing is installed into the skill directory or the system), keeping the
+# caller's cwd. Needs pixi on PATH and network access on the first run.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+case "${1:-}" in
+  analyse|enhance|compare) ;;
+  *) echo "usage: image-enhance <analyse|enhance|compare> [args...]" >&2; exit 2 ;;
+esac
+command -v pixi >/dev/null || { echo "image-enhance needs pixi on PATH (https://pixi.sh)" >&2; exit 127; }
+export PYTHONDONTWRITEBYTECODE=1
+# Keep the pins in step with the versions this skill was tested with.
+exec pixi exec --quiet \
+  -s "python=3.13" -s "pillow==13.0.0" -s "opencv==5.0.0" \
+  -- python "$here/enhance.py" "$@"

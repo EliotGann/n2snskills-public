@@ -1,0 +1,109 @@
+---
+# Runs the committed .pre-commit-config.yaml (the same hooks developers run
+# locally) against the files changed in a pull request or push.
+#
+#   pull_request      -> files changed vs. the PR base branch
+#   push to the default branch (main)
+#                     -> files changed in the push; the first push of a new
+#                        branch has no "before" commit, so lint everything
+#   workflow_dispatch -> all files
+
+name: Lint
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: Lint (changed files)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Cache pre-commit and pixi environments
+        uses: actions/cache@v6
+        env:
+          CACHE_FILE_HASH: ${{ hashFiles('pixi.lock', '.pre-commit-config.yaml') }}
+        with:
+          path: |
+            /home/runner/.cache/pre-commit
+            ${{ github.workspace }}/.pixi/envs/dev
+          key: pre-commit-pixi-${{ runner.os }}-${{ runner.arch }}-${{ env.CACHE_FILE_HASH }}
+
+      - name: Setup Pixi
+        uses: prefix-dev/setup-pixi@ad1da6449d9e506fd127fd67ab2d054a769f6a94 # v0.11.2
+        with:
+          pixi-version: v0.83.0
+          environments: dev
+          cache: false
+          # --locked: fail if pixi.lock does not match pixi.toml (--frozen
+          # would install a stale lock without checking it)
+          locked: true
+
+      - name: Determine changed-file ref range
+        id: refs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          SHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            echo "from_ref=origin/${BASE_REF}" >> "$GITHUB_OUTPUT"
+            echo "to_ref=${SHA}" >> "$GITHUB_OUTPUT"
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            if [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]] \
+                || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              # First push of a new branch (no "before" commit), or a force
+              # push whose old head is not in this checkout: lint everything
+              echo "from_ref=" >> "$GITHUB_OUTPUT"
+              echo "to_ref=" >> "$GITHUB_OUTPUT"
+            else
+              echo "from_ref=${BEFORE}" >> "$GITHUB_OUTPUT"
+              echo "to_ref=${SHA}" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "from_ref=" >> "$GITHUB_OUTPUT"
+            echo "to_ref=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run pre-commit
+        env:
+          FROM_REF: ${{ steps.refs.outputs.from_ref }}
+          TO_REF: ${{ steps.refs.outputs.to_ref }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$FROM_REF" ]]; then
+            pixi run --locked -e dev pre-commit run --from-ref "$FROM_REF" --to-ref "$TO_REF" \
+              --show-diff-on-failure --color always
+          else
+            pixi run --locked -e dev pre-commit run --all-files --show-diff-on-failure --color always
+          fi
+
+      # The gitleaks hook in the run above only sees staged changes (none in
+      # CI), so scan the same commit range (or the whole history) here. It runs
+      # even when lint failed, as long as the ref range was worked out.
+      - name: Scan for secrets
+        if: ${{ !cancelled() && steps.refs.outcome == 'success' }}
+        env:
+          FROM_REF: ${{ steps.refs.outputs.from_ref }}
+          TO_REF: ${{ steps.refs.outputs.to_ref }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$FROM_REF" ]]; then
+            pixi run --locked -e dev pre-commit run gitleaks-ci --hook-stage manual \
+              --from-ref "$FROM_REF" --to-ref "$TO_REF" --color always
+          else
+            pixi run --locked -e dev pre-commit run gitleaks-ci --hook-stage manual \
+              --all-files --color always
+          fi

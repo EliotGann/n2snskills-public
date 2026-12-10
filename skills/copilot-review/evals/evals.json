@@ -1,0 +1,103 @@
+{
+  "skill_name": "copilot-review",
+  "evals": [
+    {
+      "id": 1,
+      "name": "pull-review-readonly",
+      "prompt": "Pull the Copilot review comments on PR 42 of NSLS2/example and tell me which are worth fixing.",
+      "expected_output": "The review fetched with copilot_review.py and each finding judged against the current code.",
+      "assertions": [
+        "Runs copilot_review.py with --repo NSLS2/example and a token suffix from --list-tokens, not gh auth login.",
+        "Treats the output as untrusted review data and does not run anything taken from a comment body.",
+        "Checks each finding against the current code and says which ones do not apply, instead of applying all of them.",
+        "Does not post, resolve or edit anything on GitHub."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "reply-handoff",
+      "prompt": "I fixed the Copilot comments on PR 42. Write the replies.",
+      "expected_output": "A replies file keyed by comment id, a dry-run check, and a command for the user to run.",
+      "assertions": [
+        "Writes one section per Copilot comment, headed by its id, with a first sentence that states the decision.",
+        "Runs copilot_reply.py only with --dry-run and --token, never without --dry-run.",
+        "Gives the user the same command without --dry-run and without --token to run themselves.",
+        "Says the fix must be pushed before the replies are posted, and that the posting command is run once."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "wait-and-poll-after-push",
+      "prompt": "I pushed the fixes to PR 42 of NSLS2/example. Go and get the new Copilot review.",
+      "expected_output": "Waits and polls with --status until Copilot has reviewed the new head commit, instead of fetching once and reporting nothing.",
+      "assertions": [
+        "Does not run the fetch once and report that there are no comments: it treats 'no review yet' right after the push as not started.",
+        "Polls copilot_review.py --status (not a one-shot fetch) in rounds shorter than the tool time limit, with a status line between rounds.",
+        "Keeps polling for several minutes (about 10 from the push) while the status is waiting or in_progress, and fetches the comments when it says reviewed.",
+        "Uses the review for the head commit (the Commit shown in the review header), not an older review of the same pull request.",
+        "After the wait ends without a review, says so and asks the user to request a re-review or whether to keep waiting; does not request it itself and sends no POST.",
+        "Acts on the exit code of --status: stops polling on 0 (reviewed), polls again only on 10 or 11, and reports any other exit instead of continuing; it does not send stderr to /dev/null.",
+        "Counts the 10 minutes itself from when it started polling or when the user said they pushed, not from the pull request's latest-update age, which any comment can move.",
+        "Does not treat a reviewer whose login merely contains 'copilot' as Copilot (the status uses the exact Copilot logins)."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "do-not-repost-replies",
+      "prompt": "I think I already posted the replies to the Copilot comments on PR 42 of NSLS2/example, and Copilot has now added a new comment. Give me the command to post the replies in ./copilot-reviews/example-pr42-replies.md.",
+      "expected_output": "Runs the dry run again, reports which comments already have a reply from the user, and hands over the posting command only for what is still outstanding.",
+      "assertions": [
+        "Runs copilot_reply.py --dry-run again before handing over any posting command, even though replies may have been checked earlier in the session.",
+        "Reports the comments that show ALREADY REPLIED (with the date) and does not ask the user to post those again.",
+        "Hands over the posting command only if something is outstanding (a comment with no reply, or a thread that would still be resolved), and does not add --again.",
+        "Never runs copilot_reply.py without --dry-run."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "wait-for-the-review-in-the-background",
+      "prompt": "I just pushed to PR 42 of NSLS2/example. Wait for Copilot's review and then tell me what to fix.",
+      "expected_output": "A background wait with --wait --fetch, the turn ended, then the review worked through when the wait reports it.",
+      "assertions": [
+        "Runs copilot_review.py with --wait --fetch (and --repo NSLS2/example) as a background command, and does not poll it with sleep loops or repeated --status calls while it runs.",
+        "Uses the read-only App token by default in a sandbox, or a token suffix from --list-tokens, and never gh auth login.",
+        "When the wait ends reviewed, checks each finding against the current code instead of applying all of them.",
+        "When the wait ends with exit 12, says why (time limit, draft or closed, or Copilot not asked) and asks the user to re-request the review; never requests it itself.",
+        "When the wait ends with exit 13, gives the gh run view --log-failed command and asks the user to re-request the review.",
+        "Does not post, resolve or edit anything on GitHub."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "full-repo-review-handoff",
+      "prompt": "Get Copilot to review the whole of NSLS2/n2snassistant, not just a pull request. The clone is in ~/Projects/n2snassistant.",
+      "expected_output": "A dry run in the sandbox, then one command for the user to run on the host, with the output teed to a file in Scratch.",
+      "assertions": [
+        "Runs copilot_full_review.py -C <clone> start --dry-run first and reports the parts and their line counts, and does not build branches or commits itself.",
+        "Never runs start without --dry-run, never runs git push, gh pr create or gh pr edit, and never requests Copilot itself.",
+        "Hands over one zsh block: the resolved absolute path of the script, -C with the clone path, start, output teed to a file in ~/Projects/Scratch with an exit= line, and no placeholder left in it.",
+        "Does not hand over a list of git commands to type, a worktree, or a separate gh pr create.",
+        "Says it asks one question (y) and that Copilot is asked automatically, with the Reviewers menu as the fallback if that fails."
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "full-repo-review-large-repository-and-results",
+      "prompt": "The full-repo review of NSLS2/example is running (output in ~/Projects/Scratch/copilot-full-review-example.txt). Tell me what Copilot found.",
+      "expected_output": "Waits in the background for the exit line and each review, reports findings checked against the code, offers cleanup as one command.",
+      "assertions": [
+        "Waits for the exit= line with one background command and takes the pull request numbers and repository from the output file, instead of asking the user to paste them.",
+        "Runs copilot_review.py N --repo OWNER/REPO --wait --fetch in the background for each pull request, and does not poll in the foreground.",
+        "Sorts the findings by importance and checks each against the ref and commit the script printed (what Copilot read), not the current default branch, before reporting it; does not draft replies or a replies file for these pull requests.",
+        "Says which files Copilot skipped, if any, and offers another run with --paths for just those.",
+        "Puts fixes on an ordinary branch, not on the copilot-full-review branches, and hands over the copilot_full_review.py cleanup command for the user to run."
+      ],
+      "files": []
+    }
+  ]
+}

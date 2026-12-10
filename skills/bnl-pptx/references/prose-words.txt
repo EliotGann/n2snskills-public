@@ -1,0 +1,18 @@
+# Words the prose check accepts (one per line). Harper splits at a hyphen, so NSLS-II is NSLS and II.
+NSLS
+II
+beamline
+beamlines
+OpenCode
+LLM
+LLMs
+Tiled
+Bluesky
+EPICS
+DSSI
+BNL
+Anthropic
+GPT
+YAML
+pixi
+SCoR

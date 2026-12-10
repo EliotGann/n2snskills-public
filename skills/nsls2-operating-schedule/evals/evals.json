@@ -1,0 +1,57 @@
+{
+  "skill_name": "nsls2-operating-schedule",
+  "notes": "The schedule changes, so assertions check how the answer is obtained and stated, not specific dates.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "next-maintenance",
+      "prompt": "When is the next NSLS-II maintenance day?",
+      "expected_output": "The next maintenance period with its start and end in Eastern time, from the script.",
+      "assertions": [
+        "Runs scripts/nsls2_operating_schedule.py next maintenance (no hand-written scraping of the page).",
+        "Gives the start and end with the time zone written out.",
+        "Says it is the published plan, which can change.",
+        "Does not read the asked-for type in the output of next as the current status."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "beam-over-a-holiday",
+      "prompt": "Is there beam over Thanksgiving this year?",
+      "expected_output": "The periods for Thanksgiving week from the schedule, with the lab holiday, and what is scheduled on the day itself.",
+      "assertions": [
+        "Runs range or day over the Thanksgiving dates.",
+        "Reports the scheduled type (for example Studies) rather than claiming beam was or will be delivered.",
+        "Mentions that the day is a lab holiday when the script says so.",
+        "Describes Studies as accelerator time not scheduled for users, without claiming the ring will or will not hold beam."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "year-shutdowns",
+      "prompt": "List next year's shutdowns and tell me from when it is not scheduled yet.",
+      "expected_output": "The shutdown periods of the next year, with a shutdown that began the year before given its real start, and the not_scheduled_from time.",
+      "assertions": [
+        "Runs summary for the next year.",
+        "For a period marked clipped, quotes whole_period as when it starts.",
+        "Describes Status Unknown time as not scheduled yet."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "cycle-beam-hours",
+      "prompt": "How much user beam is scheduled in the next NSLS-II cycle?",
+      "expected_output": "The next cycle's name and dates from nsls2api, and the Operations periods and their total hours (the hours totals of range) in those dates from the schedule.",
+      "assertions": [
+        "Gets the cycle name and dates with the nsls2api skill (current-cycle or facility-cycles, then cycle-details), not by guessing.",
+        "Runs range with the cycle's start and end dates.",
+        "Says that the cycle's dates are not when beam starts or stops, naming the shutdowns inside the cycle.",
+        "Reports the Operations total from the hours totals that range gives, without adding up the periods itself."
+      ],
+      "files": []
+    }
+  ]
+}

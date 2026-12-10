@@ -1,0 +1,34 @@
+---
+# Dev inventory for the compose testbed. Every target is 127.0.0.1 selected by
+# its published SSH port (ansible_port). Copy, rename hosts/ports to match your
+# compose file, and point ansible_private_key_file at the key whose public half
+# is in ssh/authorized_keys.
+all:
+  vars:
+    ansible_user: root
+    ansible_host: 127.0.0.1
+    ansible_python_interpreter: /usr/bin/python3   # skip interpreter discovery on the minimal image
+    ansible_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/testbed_key"
+    # IdentitiesOnly/IdentityAgent: offer ONLY the key above. Without this, ssh
+    # also offers every key in the agent + ~/.ssh and exhausts sshd's
+    # MaxAuthTries (6) before the right key -> UNREACHABLE / "Connection closed".
+    ansible_ssh_common_args: >-
+      -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+      -o IdentitiesOnly=yes -o IdentityAgent=none
+
+  children:
+    db_targets:
+      hosts:
+        db-target-1:
+          ansible_port: 2221
+        db-target-2:
+          ansible_port: 2223
+    # Classify the same hosts by role when a play needs it (e.g. replication).
+    # Membership here is what a play maps to a role variable; connection details
+    # stay on the hosts under db_targets above.
+    db_primary:
+      hosts:
+        db-target-1:
+    db_replica:
+      hosts:
+        db-target-2:

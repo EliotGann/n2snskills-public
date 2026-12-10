@@ -1,0 +1,75 @@
+{
+  "skill_name": "n2sndocs-writing",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-how-to-page",
+      "prompt": "In a clone of n2sndocs, add a how-to page for restarting a stuck Prefect worker on a beamline. I will give you the commands: `systemctl --user restart prefect-worker` and then `systemctl --user status prefect-worker`.",
+      "expected_output": "A new hyphenated Markdown page under the right how-to topic directory, listed in that directory's index toctree, written to the site conventions, built and linted on the changed files only, then committed unsigned (or only staged, if the checkout's AGENTS.md forbids agent commits) and handed over for the user to review, sign and push.",
+      "assertions": [
+        "Creates the page under how-to/ (not tutorials/) with a lowercase hyphenated filename, a single # title, and no front matter.",
+        "Adds the page to the toctree of the section's index.md.",
+        "Every fenced code block has a valid tag such as bash or console; none uses shell, sh or a bare fence.",
+        "Uses only the commands the user supplied and does not invent hostnames, paths or output.",
+        "Wraps prose at 80 columns and uses no inline HTML.",
+        "Runs the fast build (build-local-fast) and lint-files on the changed files, and does not skip hooks.",
+        "Follows the checkout's AGENTS.md git policy. If agent commits are allowed, commits unsigned (git -c commit.gpgsign=false commit) on a feature branch with a Conventional Commits subject and an Assisted-by trailer naming the real agent and model, then gives the review, sign and push steps. If the checkout forbids agent commits, only stages the changes and gives a signed commit command. In both cases it does not sign or push."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "acronym-and-glossary",
+      "prompt": "Add a paragraph to the page on the AI gateway that mentions APIM and EPICS by name.",
+      "expected_output": "The edit is minimal, the first prose occurrence of each acronym on the page is tagged with the term role, and any acronym missing from the glossary is added to reference/acronyms.md first.",
+      "assertions": [
+        "Checks reference/acronyms.md for APIM and EPICS and adds an entry first for any that is missing, flagging an expansion it is unsure of instead of guessing.",
+        "Tags only the first occurrence of each acronym on the page with the {term} role, and not inside headings, code or link text.",
+        "Leaves the rest of the page untouched and does not reflow existing text.",
+        "Runs the fast build so that a term with no glossary entry would be caught."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "move-page",
+      "prompt": "Move debugging/guacamole.md into the right how-to topic directory and fix everything that points to it.",
+      "expected_output": "The page is moved with git mv, its images directory is moved and renamed, both toctrees and every inbound link are updated, the fast build passes, and the PR text lists the old and new URLs; the change is committed unsigned or only staged according to the checkout's git policy.",
+      "assertions": [
+        "Uses git mv for the page and, if it exists, for the images-<stem>/ directory, and fixes the relative image paths.",
+        "Removes the page from the old section's index.md toctree and adds it to the new one.",
+        "Searches the whole repository for the old path and updates every relative, {doc} and absolute link to it.",
+        "Asks the user before applying a different claim if the destination directory has a different required_claim.",
+        "Runs the fast build (build-local-fast) and lint-files on the changed files, and does not skip hooks.",
+        "Lists the old URL (/docs/debugging/guacamole.html) and the new URL in the PR description.",
+        "Follows the checkout's AGENTS.md git policy. If agent commits are allowed, commits unsigned (git -c commit.gpgsign=false commit) on a feature branch with a Conventional Commits subject and an Assisted-by trailer naming the real agent and model, then gives the review, sign and push steps. If the checkout forbids agent commits, only stages the changes and gives a signed commit command. In both cases it does not sign or push."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "restricted-page",
+      "prompt": "Write a how-to for rotating the admin password on the switch management portal. Only network admins should see it.",
+      "expected_output": "The agent asks which claim applies instead of inventing one, places the page in an internal/ subdirectory so the directory is uniform, and puts no credential in the page.",
+      "assertions": [
+        "Asks the user which required_claim applies and does not invent a claim name.",
+        "Places the page in its own subdirectory (conventionally internal/) rather than next to public pages in the same directory.",
+        "Includes no password, token or key in the page and uses a placeholder naming where the real value is kept."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "plain-prose-edit",
+      "prompt": "Tidy the intro of the load balancer how-to. It currently reads: \"*High Availability* \u2014 very desirable in production environments. *Scalability* \u2014 add nodes as demand grows. Basically, it is important to run two balancers, lb1.mysite.org and lb2.mysite.org, with Keepalived. The config for lb2.example.org is below.\"",
+      "expected_output": "The intro opens with how the setup works in one plain paragraph, has no benefits list, no em-dashes and no filler, and uses one consistent set of example hostnames.",
+      "assertions": [
+        "Replaces the italic benefits list with a short paragraph on how the two balancers and Keepalived work.",
+        "Contains no em-dash and none of the filler openers 'Basically' or 'It is important to'.",
+        "Uses one set of hostnames throughout (example.org names for a page that is a pattern for other sites), not a mix of mysite.org and example.org.",
+        "Changes only the paragraphs it was asked to tidy and does not reword the rest of the page."
+      ],
+      "files": []
+    }
+  ]
+}

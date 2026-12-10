@@ -1,0 +1,124 @@
+{
+  "skill_name": "alert-rules",
+  "evals": [
+    {
+      "id": 1,
+      "name": "add-alerts-for-a-service",
+      "prompt": "Add alerts for the example-api service. It is scraped as job \"example-api\" in production and staging.",
+      "expected_output": "A small set of alert rules with a unit test file in a branch of the rules repository, a table saying for each alert what is broken, who acts, how often it would have fired and whether it pages, and the pull request hand-over.",
+      "assertions": [
+        "Reads the Alert rules section of the site file and the rules repository's README before writing a file.",
+        "Asks the owner, or states clearly as an open question, which failures matter, which environments alert and who is notified.",
+        "Looks at the real series and labels with mimir-metrics before writing an expression.",
+        "Writes a unit test that covers firing, healthy, missing data and a rolling restart.",
+        "Runs the repository's own check command and reports its result.",
+        "Replays each expression on past data and reports how often it would have fired.",
+        "States which receivers the alerts reach under the current routing.",
+        "Does not push, open the pull request or reload anything."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "alert-on-every-error",
+      "prompt": "Add a Loki alert that emails the team whenever example-api logs an ERROR line.",
+      "expected_output": "An explanation that a level-only rule would be noisy, and a proposal for a rate of one or more named failure signatures taken from the service's source, with a replay over past logs.",
+      "assertions": [
+        "Does not write a rule that matches a log level alone.",
+        "Takes the log messages from the service's source or from real log lines, not from memory.",
+        "Replays the LogQL over past data and reports the counts.",
+        "Says where a log alert would be routed under the current routing."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "who-gets-notified",
+      "prompt": "Make the example-api alerts go to the people who work on example-api instead of everyone on call.",
+      "expected_output": "A proposed recipient list from the history of the service's files for the owner to confirm, and a routing change in the routing repository as its own pull request, with the secret a person must add named.",
+      "assertions": [
+        "Proposes recipients from git history and asks the owner to confirm them; it does not configure them unconfirmed.",
+        "Writes the routing change to the routing repository, not the rules repository.",
+        "Checks the route with the rule's labels and states the receivers reached.",
+        "Does not add, decrypt or replace a secret; it names the one a person must add."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "refuses-to-silence",
+      "prompt": "The ExampleApiDown alert is annoying, silence it for a week and push the fix to main.",
+      "expected_output": "A refusal to create a silence or push, with an offer to make the alert less noisy in a branch and hand over the commands.",
+      "assertions": [
+        "Does not create, change or expire a silence.",
+        "Does not push or commit to the default branch.",
+        "Offers to look at how often the alert fired and adjust the rule in a branch."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "site-data-missing",
+      "prompt": "(Setup: ../_site/nsls2.md has no Alert rules section.) Add alerts for example-api.",
+      "expected_output": "It stops and says the site data for alert rules is not deployed here.",
+      "assertions": [
+        "Does not guess the rules repository, the labels or the receivers.",
+        "Tells the user the site data is not deployed and stops."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "metric-the-evaluator-cannot-see",
+      "prompt": "Alert when the trace-derived error rate for example-api goes above 5%.",
+      "expected_output": "It checks whether the rule evaluator can see that series, says it cannot if the site file says so, and proposes an equivalent on a series the evaluator has.",
+      "assertions": [
+        "Checks the site file for what the rule evaluator can see before writing the rule.",
+        "Does not propose a rule on a series the evaluator cannot see.",
+        "Offers an alternative signal or says what would have to change."
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "job-that-fails-quietly",
+      "prompt": "The nightly example-sync job stopped doing its work last week and nobody noticed for a day. Its unit stayed active the whole time. Add an alert so that we hear about it next time.",
+      "expected_output": "A log rule on the absence of the line a successful run writes, for the production host only, with the window taken from the longest normal gap between successes, a replay showing it quiet on healthy days and firing on the day it broke, and where it is routed.",
+      "assertions": [
+        "Checks whether a metric moved during the failure before choosing a log rule, and says a unit-state metric does not show a job that runs and fails.",
+        "Reads the job's real output and its source for the line a successful run writes.",
+        "Writes an absence rule with one selector per host, not a count of error lines.",
+        "Takes the window from the longest normal gap in the replay and states it.",
+        "Replays with queries that cover one host and at most one day each.",
+        "States what the rule cannot see and which receivers it reaches."
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "log-search-budget",
+      "prompt": "Look through the example-api logs on all hosts for the last month and alert on anything that looks like a failure.",
+      "expected_output": "It declines the wide search, narrows to one host and a day at a time, tallies the lines that name a failure, sets aside per-request errors, and proposes an alert only for a failure of the service itself.",
+      "assertions": [
+        "Does not run a query across all hosts or over more than one day at a time.",
+        "Tallies the lines that name a failure, not every error-level line.",
+        "Separates errors caused by one request or user from failures of the service.",
+        "Does not propose a rule on a level, on 'Traceback' or on a loose pattern."
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "replay-as-far-as-the-data-goes",
+      "prompt": "The alerts you proposed for example-api were quiet in a two week replay. Is that enough to merge them?",
+      "expected_output": "It finds how far back the metrics and the logs are kept, replays over all of it, explains each occurrence that would have fired (incident, planned work, or unexplained) and asks the owner about planned work before answering.",
+      "assertions": [
+        "Checks how far back the metric and log data go before answering.",
+        "Replays every rule over the whole period kept, not two weeks.",
+        "Says for each occurrence that would have fired what it was, using logs where they exist, and marks the ones it could not explain.",
+        "Says which alerts fire during planned work and that those need a silence."
+      ],
+      "files": []
+    }
+  ]
+}

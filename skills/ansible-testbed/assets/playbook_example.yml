@@ -1,0 +1,19 @@
+# Minimal throwaway playbook to exercise a role against the testbed when the
+# repo has no playbook yet. Keep it in the testbed scratch dir, not the tracked
+# Ansible tree. Replace the placeholders, then:
+#   ansible-playbook -i inventory.yml playbook.yml --syntax-check
+#   ansible-playbook -i inventory.yml playbook.yml
+---
+- name: Test the role against the testbed
+  hosts: all                    # or a specific group from inventory.yml
+  become: true
+
+  vars:
+    # Testbed-appropriate overrides. Use dummy secrets, shrink production
+    # tuning to fit one small VM, and disable TLS/ACME paths that need real
+    # certs. Never reuse a real credential here.
+    # redis_password: "secret"
+    # postgres_shared_buffers: "128MB"
+
+  roles:
+    - role_under_test           # e.g. redis6 (the dir name under roles/)

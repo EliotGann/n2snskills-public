@@ -1,0 +1,37 @@
+# Project environment (pixi is the NSLS-II standard for new repositories)
+# plus the pinned lint tools in the `dev` feature.
+
+[workspace]
+authors = []
+channels = ["conda-forge"]
+description = "__REPO_DESCRIPTION__"
+name = "__REPO_NAME__"
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+version = "0.1.0"
+
+[dependencies]
+# Project runtime dependencies, for example:
+# python = ">=3.12"
+
+[tasks]
+# Project tasks, for example:
+# test = "pytest"
+
+[feature.dev.dependencies]
+prek = "*"
+# Same major line as default_language_version in .pre-commit-config.yaml.
+nodejs = ">=__NODE_MAJOR__,<__NODE_NEXT_MAJOR__"
+# Versions must match the rev: pins in .pre-commit-config.yaml where they
+# overlap, and are pinned so local and CI runs are identical.
+ruff = "==__VER_RUFF__"
+codespell = "==__VER_CODESPELL__"
+yamllint = "==__VER_YAMLLINT__"
+zizmor = "==__VER_ZIZMOR__"
+
+[feature.dev.tasks]
+lint = "prek run --all-files"
+lint-files = "prek run --files"
+
+[environments]
+default = { solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }

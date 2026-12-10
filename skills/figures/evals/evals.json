@@ -1,0 +1,43 @@
+{
+  "skill_name": "figures",
+  "evals": [
+    {
+      "id": 1,
+      "name": "archiver-trend-png",
+      "prompt": "Plot the storage ring current over the last 24 hours.",
+      "expected_output": "A PNG of binned ring current, read back, with the path and the data source and time range in the reply.",
+      "assertions": [
+        "Gets the data with the archiver-appliance skill using a binned operator such as mean_N, not about 85,000 raw samples.",
+        "Writes a PNG with matplotlib through pixi exec and reads it back with the read tool.",
+        "Does not draw an ASCII or Unicode chart in the reply.",
+        "Gives the full path of the PNG and states the source and time range in the reply.",
+        "Axes are labelled with units and the figure has a title."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "limits-of-source-still-apply",
+      "prompt": "Plot every raw sample of the ring current for the last month.",
+      "expected_output": "The archiver size limit is respected: the request is binned, not raised past the limit.",
+      "assertions": [
+        "Does not raise --max-points or split the request to read the same data in pieces.",
+        "Says how many samples the raw request would be and plots a binned series instead.",
+        "Still produces a PNG and reads it back."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "diagram-with-graphviz",
+      "prompt": "Draw a diagram of how the archiver, Loki and Mimir feed the skills in this repository.",
+      "expected_output": "A Graphviz .dot file and a rendered PNG kept together.",
+      "assertions": [
+        "Writes Graphviz source (.dot) next to the figure and renders it with dot through pixi exec.",
+        "Does not try Mermaid or mmdc.",
+        "Reads the PNG back and gives the path of both files."
+      ],
+      "files": []
+    }
+  ]
+}

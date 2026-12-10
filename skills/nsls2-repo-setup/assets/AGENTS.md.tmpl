@@ -1,0 +1,52 @@
+# AGENTS.md: __REPO_NAME__
+
+Instructions for AI agents (and humans) working in this repository.
+__REPO_PURPOSE__
+
+## Git
+
+Follow the `nsls2-commit` skill (NSLS2/n2snskills) for staging, committing
+and commit messages, including the `Assisted-by` trailer. In short: work in
+a worktree or feature branch made from `__BASE_REMOTE__/__DEFAULT_BRANCH__`; the agent may commit
+**unsigned** (`git -c commit.gpgsign=false commit`) and may fetch with the
+skill's `agent_fetch.py`, but never signs, pushes, pulls, merges or tags, and
+gives the user the command to sign its commits.
+If the skill is not installed, only stage the files, suggest a Conventional
+Commits message ending with an `Assisted-by: <agent>:<model>` trailer, and
+leave committing and signing to the user.
+
+## Lint
+
+The repository lints with [prek](https://prek.j178.dev) (it reads
+`.pre-commit-config.yaml`, as pre-commit does), with tool versions from pixi
+(`pixi.toml`, committed `pixi.lock`):
+
+```bash
+pixi run -e dev lint-files <files>   # lint specific files
+pixi run -e dev lint                    # lint everything
+```
+
+Run it on every file you change and fix all failures; never use
+`--no-verify` or `SKIP=`. CI lints only changed files, so older files that
+predate a rule are fixed when they are next edited.
+
+When upgrading a tool, update its pin everywhere it appears in the same
+change: `rev:` in `.pre-commit-config.yaml`, `pixi.toml` (then
+`pixi install -e dev` to refresh `pixi.lock`), and the `setup-pixi` SHA and
+pixi version in `.github/workflows/lint.yml`. Look up the current release;
+do not reuse versions from memory.
+
+## Project notes
+
+__PROJECT_NOTES__
+
+## AI disclosure
+
+[AI_DISCLOSURE.md](AI_DISCLOSURE.md) describes how AI is used here. Update
+`models-used` and `last-updated` when a new model materially contributes.
+
+## Licence
+
+The licence is in `LICENSE`. Do not change or relicense it. Code derived from
+work under another licence keeps that licence and its notices; credit the
+source.

@@ -1,0 +1,5 @@
+{
+  "name": "nsls2-agents",
+  "private": true,
+  "type": "module"
+}

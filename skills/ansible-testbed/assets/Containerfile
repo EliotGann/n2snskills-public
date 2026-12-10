@@ -1,0 +1,29 @@
+# Bare RHEL-family target for running Ansible against, like a fresh VM.
+#
+# PID 1 is systemd (the `-init` image + `/sbin/init`) so Ansible's systemd/
+# service modules can start and enable units. Only bootstrap tooling a real VM
+# already has is baked in: sshd, python, sudo. The service under test
+# (postgres, redis, ...) is deliberately NOT installed — that is the playbook's
+# job, and "not installed yet" is the correct starting state.
+#
+# authorized_keys is bind-mounted at runtime (see compose.yml), not baked in, so
+# keys can be added without rebuilding. StrictModes is disabled so sshd accepts
+# the bind-mounted file regardless of host-side ownership — fine for a LOCAL
+# lab, never do this in production.
+FROM almalinux/9-init
+# Alternatives: rockylinux/rockylinux:9-init, redhat/ubi9-init
+#
+# `9-init` is a ROLLING tag — a rebuild weeks later may pull a newer OS and
+# silently change behavior. For a reproducible testbed, pin to a digest:
+#   FROM almalinux/9-init@sha256:<digest>   # get it: podman image inspect --format '{{.Digest}}' almalinux/9-init
+
+RUN dnf -y install openssh-server python3 sudo && \
+    dnf clean all && \
+    ssh-keygen -A && \
+    systemctl enable sshd && \
+    mkdir -p /root/.ssh && chmod 700 /root/.ssh && \
+    sed -i '/^#\?StrictModes/d' /etc/ssh/sshd_config && \
+    echo 'StrictModes no' >> /etc/ssh/sshd_config
+
+EXPOSE 22
+CMD ["/sbin/init"]

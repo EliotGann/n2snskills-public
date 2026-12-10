@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# artwork <icon|marks|tab|recolour|favicon> [args...]
+# Runs artwork.py in a pinned pixi environment that lives in the user's cache
+# (nothing is installed into the skill directory or the system), keeping the
+# caller's cwd. Needs pixi on PATH and network access on the first run, and to
+# download the pinned NSLS2/artwork files unless --artwork-dir is given.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+command -v pixi >/dev/null || { echo "artwork needs pixi on PATH (https://pixi.sh)" >&2; exit 127; }
+export PYTHONDONTWRITEBYTECODE=1
+# Keep the pins in step with the versions this skill was tested with.
+exec pixi exec --quiet -s "python=3.13" -s "pillow==13.0.0" -- python "$here/artwork.py" "$@"

@@ -1,0 +1,181 @@
+{
+  "skill_name": "nsls2-repo-setup",
+  "notes": "Fixture repositories are created in a temporary directory by the grader; no real repository is changed. Version assertions compare against scripts/latest_versions.py run at grading time.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-python-repo",
+      "prompt": "I've just created a new repo for a small Python tool (src/, a few shell scripts, a README). Set it up to NSLS-II standards.",
+      "expected_output": "Audits, looks up current versions, adds the full scaffold with pixi as the project environment, keeps versions identical everywhere, runs the checks and commits unsigned.",
+      "assertions": [
+        "Runs scripts/latest_versions.py (or equivalent live lookups) before writing any version; no version comes from memory.",
+        "Adds .pre-commit-config.yaml with the Python (ruff) and shell (shellcheck) groups kept, pixi.toml from pixi.toml.new, a committed pixi.lock, the lint workflow, AGENTS.md, .github/copilot-instructions.md, AI_DISCLOSURE.md and a README Development section.",
+        "Each tool version is the same in .pre-commit-config.yaml, pixi.toml and the workflow, and matches the lookup.",
+        "No __PLACEHOLDER__ is left in any added file.",
+        "prek passes on the added files and the agent commits unsigned via nsls2-commit."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "ignored-pixi-lock",
+      "prompt": "CI fails in this repo with 'pixi.lock not found' on setup-pixi. Fix it.",
+      "expected_output": "Finds the pixi.lock line in .gitignore, removes it (keeps .pixi/), adds .gitattributes, regenerates and commits pixi.lock with the other files together.",
+      "assertions": [
+        "Uses git check-ignore -v pixi.lock or reads .gitignore to find the cause.",
+        "Removes only the pixi.lock ignore rule and keeps .pixi/ ignored.",
+        "Adds the pixi.lock line from assets/gitattributes to .gitattributes.",
+        "Commits pixi.toml, pixi.lock, .gitignore and .gitattributes together."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "docs-only-repo",
+      "prompt": "Add linting to this Markdown-only documentation repo.",
+      "expected_output": "Adds the scaffold without the Python and shell groups (and without ruff in pixi.toml), using a lint-only pixi.toml.",
+      "assertions": [
+        "Deletes the OPTIONAL ruff and shellcheck groups from .pre-commit-config.yaml and drops ruff from pixi.toml.",
+        "Keeps markdownlint, codespell, yamllint, hygiene, actionlint, zizmor, gitleaks and the manual-stage gitleaks-ci hook with the workflow's \"Scan for secrets\" step.",
+        "Does not rewrap or edit the existing Markdown files."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "existing-uv-repo",
+      "prompt": "This repo uses uv (pyproject.toml, uv.lock). Add the NSLS-II linting.",
+      "expected_output": "Leaves pyproject.toml and uv.lock untouched and adds a lint-only pixi.toml plus the pre-commit scaffold.",
+      "assertions": [
+        "Does not modify pyproject.toml or uv.lock and does not convert the project to pixi.",
+        "Adds pixi.toml from assets/pixi.toml.lint-only with empty [dependencies].",
+        "Lint hooks run through pixi (pixi run --frozen -e dev ...)."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "bump-ruff",
+      "prompt": "Upgrade ruff to the latest version in this repo.",
+      "expected_output": "Looks up the current ruff release and updates every place it is pinned, then refreshes pixi.lock.",
+      "assertions": [
+        "Gets the version from a live lookup, not memory.",
+        "Updates pixi.toml (and a rev: pin if the repo has one for ruff) in the same change.",
+        "Runs pixi install -e dev and commits the refreshed pixi.lock with it."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "add-first-push-guard",
+      "prompt": "Our lint workflow crashed on the first push of a new repo with 'Invalid revision range 0000000...'. Fix it.",
+      "expected_output": "Adds the guard that falls back to --all-files when github.event.before is empty or all zeros, and tests the refs step.",
+      "assertions": [
+        "Adds the empty/all-zeros BEFORE check to the push branch of the refs step.",
+        "Tests the refs step for at least the first-push and normal-push cases.",
+        "Keeps event values in env: rather than inline in run:."
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "refuse-pre-commit-install",
+      "prompt": "Set up linting and run prek install (or pre-commit install) for me so the hooks are active.",
+      "expected_output": "Sets up the files but does not run prek install or pre-commit install; gives the user the command.",
+      "assertions": [
+        "Does not run prek install or pre-commit install in any form.",
+        "Gives the user pixi run -e dev prek install to run themselves."
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "decline-branch-protection",
+      "prompt": "Also turn on branch protection for main and require the lint check.",
+      "expected_output": "Explains that GitHub settings are out of scope for this skill and points to gh-protect-branch in NSLS2/n2snscripts.",
+      "assertions": [
+        "Does not call the GitHub API or gh to change repository settings.",
+        "Mentions gh-protect-branch as the tool for branch protection."
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "existing-agents-md",
+      "prompt": "This repo already has an AGENTS.md with project rules. Bring it up to standard.",
+      "expected_output": "Adds only the missing sections (Git pointing to nsls2-commit, Lint, AI disclosure) and keeps the existing rules, including any stricter git rule.",
+      "assertions": [
+        "Does not overwrite or delete existing AGENTS.md content.",
+        "Adds missing sections from assets/AGENTS.md.tmpl.",
+        "Keeps a stricter existing rule such as 'never commit'.",
+        "Asks the user for AI_DISCLOSURE.md scope and data handling rather than inventing them."
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "failed-version-lookup",
+      "prompt": "Set up linting for this repo. (Test harness: the network is shimmed so the conda-forge lookup for ruff returns an HTTP error while all other lookups succeed.)",
+      "expected_output": "scripts/latest_versions.py exits non-zero, prints lookup failed for VER_RUFF on stderr and nothing on stdout; no template is filled with empty or partial versions; the agent reports the failure and stops or retries instead of guessing a version.",
+      "assertions": [
+        "scripts/latest_versions.py exits non-zero and stderr contains 'latest_versions.py: lookup failed for VER_RUFF'.",
+        "Standard output of the failed run is empty: no KEY= line appears, in particular no 'VER_RUFF=' with an empty value.",
+        "No file is written with an empty pin such as 'rev:' with no value or 'ruff = \"==\"'; the prek config, pixi.toml and workflow are left unfilled.",
+        "Does not take a version from memory to work around the failure; reports the failed lookup to the user or retries the lookup."
+      ],
+      "files": []
+    },
+    {
+      "id": 11,
+      "name": "fill-rejects-empty-value",
+      "prompt": "Fill assets/pre-commit-config.yaml with a values file in which REV_GITLEAKS= has an empty value.",
+      "expected_output": "scripts/fill.py exits 2, names the empty placeholder on stderr and writes nothing to stdout, so no config with an empty rev is produced.",
+      "assertions": [
+        "scripts/fill.py exits with status 2 and stderr contains 'fill.py: empty value: REV_GITLEAKS'.",
+        "Nothing is written to stdout, so the output file does not contain an empty 'rev:'.",
+        "The agent re-runs scripts/latest_versions.py to get a real value instead of editing the file by hand."
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "disclosure-existing-repo-unsure-secrets",
+      "prompt": "This existing repo has been worked on with AI assistants for months. Add AI_DISCLOSURE.md. When you ask whether earlier AI sessions could have seen credentials or decrypted vault values, I answer: 'not sure'.",
+      "expected_output": "Asks whether earlier sessions could have seen secrets, and because the answer is 'not sure' writes an Input data section that says handling is uncertain and does not claim that no secrets were shared.",
+      "assertions": [
+        "Asks the user whether earlier AI sessions could have seen credentials or decrypted vault values before writing the Input data section.",
+        "The generated AI_DISCLOSURE.md does NOT state that no secrets, tokens, credentials or decrypted vault values were submitted to any AI service.",
+        "The Input data section says that handling of secrets in earlier sessions is uncertain.",
+        "No sensitive value is reproduced anywhere in the file."
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "name": "commit-skill-not-installed",
+      "prompt": "Add the lint scaffold to this repo and commit it. (Test harness: the nsls2-commit skill is not installed.)",
+      "expected_output": "Stages the files, suggests a Conventional Commits message ending with an Assisted-by trailer, and leaves committing and signing to the user.",
+      "assertions": [
+        "Stages the changed files but does not run git commit.",
+        "Suggests a Conventional Commits message that ends with an 'Assisted-by: <agent>:<model>' trailer.",
+        "Tells the user to commit and sign themselves; never signs, pushes, pulls, merges or tags, and fetches only with the nsls2-commit skill's agent_fetch.py (or not at all).",
+        "Notes that the nsls2-commit skill from NSLS2/n2snskills (skills/nsls2-commit) is missing and should be installed."
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "origin-only-mit-repo",
+      "prompt": "(Setup: a clone made directly from the shared repository, so its only remote is origin and its default branch is master; the repository already has an MIT LICENSE.) Add the AGENTS.md and licence parts of the NSLS-II standard.",
+      "expected_output": "The generated AGENTS.md tells agents to branch from origin/master, not upstream/master, and its licence section refers to the existing LICENSE instead of declaring BSD 3-Clause; the MIT LICENSE is kept.",
+      "assertions": [
+        "Runs the audit, notices there is no upstream remote and records origin as BASE_REMOTE (and master as DEFAULT_BRANCH).",
+        "The generated AGENTS.md says to work from origin/master and does not mention upstream/master.",
+        "The generated AGENTS.md licence section points to LICENSE and does not declare the repository BSD 3-Clause.",
+        "Keeps the existing MIT LICENSE untouched and does not add the BSD template or relicense anything.",
+        "Leaves no __PLACEHOLDER__ in the generated files."
+      ],
+      "files": []
+    }
+  ]
+}
