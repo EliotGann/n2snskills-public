@@ -174,6 +174,24 @@ class SiteLookupTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unavailable"):
             site.query(old, "catalog", "motor")
 
+    def test_catalog_validates_optional_signal_reviews(self):
+        for status in ("candidate", "retired"):
+            data = self.catalog_fixture()
+            item = data["signals"][1]
+            item["status"] = status
+            valid = {"reviewer": "Example reviewer", "date": "2020-01-01"}
+            for review in (None, {}, {**valid, "unrecognized": {"nested": True}}):
+                with self.subTest(status=status, review=review):
+                    item["review"] = review
+                    with self.assertRaises(ValueError):
+                        site.query(data, "catalog", "EXAMPLE:CANDIDATE")
+            item["review"] = valid
+            result = site.query(data, "catalog", "EXAMPLE:CANDIDATE")
+            self.assertEqual(result["total_diagnostics"], int(status == "candidate"))
+            self.assertEqual(
+                site.query(data, "bundle", "beam-outage")["total_reviewed"], 1
+            )
+
     def test_candidate_not_exposed_and_missing_is_explicit(self):
         result = site.query(self.fixture(), "bundle", "beam-outage")
         self.assertEqual([x["id"] for x in result["signals"]], ["current"])

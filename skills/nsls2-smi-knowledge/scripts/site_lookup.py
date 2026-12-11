@@ -154,7 +154,7 @@ def validate(data):
                 or len(item[key]) > 500
             ):
                 raise ValueError("signal requires bounded " + key)
-        if item["status"] == "reviewed":
+        if item["status"] == "reviewed" or "review" in item:
             review = item.get("review")
             if (
                 not isinstance(review, dict)
