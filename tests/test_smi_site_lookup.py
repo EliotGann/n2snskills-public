@@ -2,6 +2,7 @@
 """Offline site facts and status dependency contract tests."""
 
 import copy
+import datetime as dt
 import importlib.util
 import json
 import subprocess
@@ -9,6 +10,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+if not hasattr(dt, "UTC"):  # added in Python 3.11
+    raise unittest.SkipTest("site_lookup.py needs Python 3.11 or newer")
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/nsls2-smi-knowledge"
