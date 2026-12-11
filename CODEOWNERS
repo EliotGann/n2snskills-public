@@ -25,7 +25,10 @@
 # beamline's GitHub team exists and has Write access to this repository.
 # Keep examples commented out: a pattern that matches no files is a dead
 # pattern.
-# /skills/nsls2-smi-*/          @nsls2/<smi-team>
+# Initial SMI proposal: named maintainer plus the existing board, so changes
+# authored by the maintainer still have another code owner available to review.
+# GitHub requires the named maintainer to have repository Write access.
+/skills/nsls2-smi-*/          @EliotGann @nsls2/dssi-change-advisory-board
 # /skills/nsls2-chx-*/          @nsls2/<chx-team>
 # /skills/nsls2-accelerator-*/  @nsls2/<accelerator-team>
 

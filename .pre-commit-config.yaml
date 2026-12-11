@@ -69,7 +69,8 @@ repos:
         name: validate_skills and skill script tests
         language: system
         entry: python3 -m unittest discover -s tests
-        files: ^(scripts/validate_skills\.py|tests/|skills/[^/]+/scripts/[^/]+\.py)
+        files: >-
+          ^(scripts/validate_skills\.py|tests/|skills/nsls2-smi-knowledge/|skills/[^/]+/scripts/[^/]+\.py)
         pass_filenames: false
       # The repository is public: internal hosts, address ranges and directory
       # layout belong in the deployed _site/ files (see the README). Compared

@@ -8,10 +8,13 @@ models-used:
   - claude-opus-4-8
   - gpt-5.6-terra
   - gpt-6-astra
+  - gpt-6.1-terra
+  - gpt-6.2-astra
   - claude-fable-5-2
   - gpt-6.1-sol
   - claude-fable-5-2-fast
 providers:
+  - GitHub Copilot
   - Anthropic
   - OpenAI
 scope:
@@ -19,7 +22,7 @@ scope:
     The skills added up to 2026-09-24 (the git history records no AI attribution for them), the repository scope and design decisions, and the review and live validation of everything merged.
   ai-assisted: >
     Skills and tooling added since then, including the install and validation scripts, the lint setup and the code-safety skill. Each AI-assisted commit names its models in an `Assisted-by` trailer, and a person reviews it before merging.
-last-updated: 2026-11-24
+last-updated: 2026-12-10
 ---
 
 # AI Disclosure

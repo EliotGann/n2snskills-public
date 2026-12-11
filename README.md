@@ -265,6 +265,10 @@ gitignored, so a local copy for testing is never committed).
   token cannot be sent to another host, and stop with a clear message if the
   file is missing or malformed. They never guess a value.
 - Neither file holds secrets.
+- SMI workstation context, a source catalog and diagnostic mappings share
+  `_site/smi.json`. The offline lookup returns reviewed signals for the
+  requested endstation and reports omissions. Concrete identities, paths and
+  service bindings remain Ansible-owned.
 - The publish step must not delete or overwrite `_site/` when it syncs
   `skills/`.
 - A directory whose name starts with `_` is not a skill; the CLIs ignore it
@@ -446,6 +450,10 @@ scripts, workflows and top-level files. Skills for a single beamline
 (`skills/nsls2-<beamline>-*/`) are delegated to that beamline's GitHub team,
 so its lead scientists approve changes to their own skills.
 
+SMI skills list `@EliotGann` and the board as code owners. GitHub requires the
+individual to have repository Write access. An organisation name alone is not
+a code owner; a team would need a specific, eligible `@org/team` identity.
+
 Everything merged to `main` is published to every NSLS-II host, so review is
 change control. The board also owns `opencode/` (plugins and agents): a plugin runs
 inside every OpenCode 2 process and an agent holds shell and edit permissions,
@@ -463,6 +471,21 @@ Owner review, and block direct and force pushes. These settings are not part
 of this repository's files.
 
 ## Development
+
+### SMI diagnostic mappings
+
+The [SMI skill](skills/nsls2-smi-knowledge/SKILL.md) includes an offline
+reader for [site-owned diagnostic mappings](skills/nsls2-smi-knowledge/references/site-data.md).
+The full scientific graph and source evidence remain in the upstream knowledge
+project. Run the synthetic lookup tests without site data or network access:
+
+```bash
+uv run --no-project --python 3.11 -- python -m unittest discover -s tests -p 'test_smi_site_lookup.py'
+```
+
+Pre-commit runs these checks when SMI skill files or tests change.
+
+### Repository lint
 
 Linting uses [pre-commit](https://pre-commit.com) with tool versions pinned
 through [pixi](https://pixi.sh) (`pixi.toml` and the committed `pixi.lock`).
